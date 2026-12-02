@@ -5,4 +5,4 @@
 # creation is expensive there) and blew the suite's 10 s per-test timeout.
 out=tests/data/cs_large.csv
 line=$(head -c 99 /dev/zero | tr '\000' x)
-{ printf 'A$\n'; yes "$line" | head -n 100000; } > $out
+{ printf 'A$\n'; yes "$line" 2>/dev/null | head -n 100000; } > $out
