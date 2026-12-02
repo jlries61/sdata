@@ -153,6 +153,9 @@ check: build
 	 { printf 'C1'; i=2; while [ $$i -le 20000 ]; do printf ',C%d' "$$i"; i=$$((i+1)); done; printf '\n'; \
 	   printf '1'; i=2; while [ $$i -le 20000 ]; do printf ',%d' "$$i"; i=$$((i+1)); done; printf '\n'; \
 	 } > tests/data/wide_column_load_gen/wide_column_load.csv
+	@#  An optional tests/<name>.timeout file (seconds, default 10) overrides the
+	@#  per-test timeout for tests that are legitimately heavy (the 1M-row grid-limit
+	@#  tests run 7-9s) without loosening the 10s boundary the perf tests rely on.
 	@#  A tests/<name>.repl marker (issue #69) runs the script via piped
 	@#  stdin instead of a filename argument, exercising Run_REPL (the
 	@#  interactive dispatch loop) instead of batch mode; the fixed 3-line
@@ -170,10 +173,12 @@ check: build
 		exitcode_file="tests/$$base.exitcode"; \
 		expected_exit=0; \
 		if [ -f "$$exitcode_file" ]; then expected_exit=$$(cat "$$exitcode_file"); fi; \
+		test_timeout=10; \
+		if [ -f "tests/$$base.timeout" ]; then test_timeout=$$(cat "tests/$$base.timeout"); fi; \
 		if [ -f "tests/$$base.repl" ]; then \
-			$(TIMEOUT) 10 ./bin/sdata $$extra_flags < $$f > tests/$$base.tmp 2>&1; \
+			$(TIMEOUT) $$test_timeout ./bin/sdata $$extra_flags < $$f > tests/$$base.tmp 2>&1; \
 		else \
-			$(TIMEOUT) 10 ./bin/sdata $$extra_flags $$f > tests/$$base.tmp 2>&1; \
+			$(TIMEOUT) $$test_timeout ./bin/sdata $$extra_flags $$f > tests/$$base.tmp 2>&1; \
 		fi; \
 		actual_exit=$$?; \
 		if [ -f "tests/$$base.repl" ] && [ -f "tests/$$base.tmp" ]; then \
@@ -181,7 +186,7 @@ check: build
 			mv tests/$$base.tmp.stripped tests/$$base.tmp; \
 		fi; \
 		if [ $$actual_exit -eq 124 ]; then \
-			echo "FAILED (Timed out after 10s)"; \
+			echo "FAILED (Timed out after $${test_timeout}s)"; \
 			rm -f tests/$$base.tmp; \
 			failures=$$((failures+1)); failed_list="$$failed_list $$f"; \
 		elif [ $$actual_exit -ne $$expected_exit ]; then \
