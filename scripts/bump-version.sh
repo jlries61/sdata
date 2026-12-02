@@ -9,8 +9,22 @@
 # The script updates ten locations across nine files, appends dated entries
 # to sdata.spec and debian/changelog, then optionally builds, tests, commits,
 # and tags.  All steps are confirmed before destructive actions.
+#
+# The confirmations need a terminal.  When stdin is not one (a pipe, a CI step,
+# a tool that runs the script without a TTY) every prompt takes its default
+# (N / skip) immediately instead of blocking forever: the files are updated
+# and nothing is built, committed, tagged, or archived.  Piped answers
+# (e.g. `echo y | bump-version.sh ...`) are therefore ignored.
 
 set -e
+
+# Where prompt answers come from; see the header note.
+if [ -t 0 ]; then
+    ANSWERS=/dev/stdin
+else
+    ANSWERS=/dev/null
+    echo "Note: stdin is not a terminal; prompts below take their defaults (no build, commit, tag, or archive)." >&2
+fi
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
@@ -199,7 +213,7 @@ fi
 # Optional: build and test
 # ---------------------------------------------------------------------------
 printf 'Run make build and make check? [y/N] '
-read -r RUN_TESTS || true
+read -r RUN_TESTS < "$ANSWERS" || true
 case "$RUN_TESTS" in
     [yY]*)
         cd "$ROOT"
@@ -214,7 +228,7 @@ echo ""
 # Optional: commit and tag
 # ---------------------------------------------------------------------------
 printf 'Commit and tag v%s? [y/N] ' "$NEW_VER"
-read -r DO_COMMIT || true
+read -r DO_COMMIT < "$ANSWERS" || true
 case "$DO_COMMIT" in
     [yY]*)
         cd "$ROOT"
@@ -244,10 +258,10 @@ case "$DO_COMMIT" in
                 echo "Active SSD workstreams in .ssd/current.yml:"
                 echo "$ACTIVE" | sed 's/^/  /'
                 printf 'Archive one now (type its slug, Enter to skip)? '
-                read -r ARCH_SLUG || true
+                read -r ARCH_SLUG < "$ANSWERS" || true
                 if [ -n "${ARCH_SLUG:-}" ]; then
                     printf 'One-line landing note (Enter for none): '
-                    read -r ARCH_NOTE || true
+                    read -r ARCH_NOTE < "$ANSWERS" || true
                     if [ -n "${ARCH_NOTE:-}" ]; then
                         python3 "$ROOT/scripts/ssd-archive.py" "$ARCH_SLUG" --landed "$ARCH_NOTE" \
                             || echo "Archive failed; edit .ssd/current.yml by hand."
