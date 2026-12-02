@@ -1,0 +1,14 @@
+Warning: "tests/data/csv_range_loss.csv", data row 1, column "A": value "1e309" overflows -- stored as Infinity
+Warning: "tests/data/csv_range_loss.csv", data row 2, column "A": value "-1e309" overflows -- stored as Infinity
+Warning: "tests/data/csv_range_loss.csv", data row 4, column "A": value "1e-400" underflows -- stored as 0
+Dataset opened: tests/data/csv_range_loss.csv
+Inf 1.00000
+-Inf 1.00000
+0.00000 0.00000
+0.00000 0.00000
+Inf 1.00000
+-Inf 1.00000
+0.00000 0.00000
+0.00000 0.00000
+1.50000 0.00000
+RUN complete. 9 records and 3 variables processed.
