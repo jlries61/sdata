@@ -1,4 +1,4 @@
-.TH SDATA 1 "2026-11-26" "sdata 0.37.27" "User Commands"
+.TH SDATA 1 "2026-12-02" "sdata 0.37.28" "User Commands"
 .SH NAME
 sdata \- statistical data interpreter for tabular data processing
 .SH SYNOPSIS
@@ -1979,6 +1979,11 @@ If its values are non\-numeric, the column is loaded as a string column
 instead and a
 .B $
 is appended to its name.
+A value that overflows to infinity (e.g.
+.BR 1e309 )
+or underflows to zero (e.g.
+.BR 1e\-400 )
+is stored as that value, with a warning.
 .PP
 This is the same
 .B $

@@ -1,5 +1,5 @@
 Name:           sdata
-Version:        0.37.27
+Version:        0.37.28
 Release:        1%{?dist}
 Summary:        A statistical data interpreter for processing datasets.
 
@@ -71,6 +71,9 @@ make install DESTDIR=%{buildroot} PREFIX=/usr DOCDIR=%{_docdir}/%{name}
 %{_docdir}/%{name}/LICENSE
 
 %changelog
+* Wed Dec 02 2026 John L. Ries <john@theyarnbard.com> - 0.37.28-1
+- CSV numeric overflow/underflow on load warns (F09)
+
 * Thu Nov 26 2026 John L. Ries <john@theyarnbard.com> - 0.37.27-1
 - SYSTEM: unquoted argument is a variable/expression; command runs under sh -c; timeout stops the whole command (F30)
 
