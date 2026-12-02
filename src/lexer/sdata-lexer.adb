@@ -4,7 +4,6 @@
 
 with Ada.Characters.Handling;  use Ada.Characters.Handling;
 with Ada.Strings.Unbounded;    use Ada.Strings.Unbounded;
-with SData_Core.IO;            use SData_Core.IO;
 
 package body SData.Lexer is
 
