@@ -1,3 +1,9 @@
+sdata (0.37.32-1) unstable; urgency=medium
+
+  * Ctrl-C in the REPL cancels a running step or prints a hint; Ctrl-D exits on Windows (F44)
+
+ -- John L. Ries <john@theyarnbard.com>  Wed, 02 Dec 2026 21:24:49 -0800
+
 sdata (0.37.31-1) unstable; urgency=medium
 
   * Quantile functions accurate to ~1e-9; no silent bracket clamping (F21)

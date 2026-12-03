@@ -1,6 +1,6 @@
 # Makefile for SData
 
-VERSION          := 0.37.31
+VERSION          := 0.37.32
 ZIPADA_VERSION      := 61.0.0
 XMLADA_VERSION      := 26.0.0
 MATHPAQS_VERSION    := 20260205.0.0
@@ -70,7 +70,7 @@ INSTALL_DIR  = $(DESTDIR)$(BINDIR)
 MAN1_DIR     = $(DESTDIR)$(MANDIR)/man1
 DOC_DIR      = $(DESTDIR)$(DOCDIR)
 
-.PHONY: all build clean run check check-scripts fuzz-corpus gnatcheck complexity-check \
+.PHONY: all build clean run check check-scripts check-repl-interrupt fuzz-corpus gnatcheck complexity-check \
         check-syntax-doc-sync install srpm pkg msi sdata-core-tarball coverage
 
 all: build
@@ -114,6 +114,7 @@ check: build
 	   echo "Unit tests FAILED"; exit 1; \
 	 fi
 	@$(MAKE) --no-print-directory check-scripts
+	@$(MAKE) --no-print-directory check-repl-interrupt
 	@echo ""
 	@echo "Running tests..."
 	@#  Generate the SUBMIT depth-limit chain (gitignored; see submit_depth_test.cmd).
@@ -270,6 +271,16 @@ coverage:
 # Python (no build), and part of `make check`, so a failure shows up locally
 # and in CI's `make check` rather than being run by hand or not at all (they
 # used to be exactly that: milestone verify N-2 / N-3).
+# F44: Ctrl-C in the interactive REPL, driven through a pseudo-terminal (the
+# .repl tests pipe stdin and cannot deliver a real SIGINT).  Skips itself where
+# python's pty module is unavailable (Windows).
+# (No build prerequisite: `check` has already built, and a sub-make's second
+# build would run outside the Alire environment.  Run `make build` first when
+# invoking this target on its own.)
+check-repl-interrupt:
+	@[ -x bin/sdata ] || { echo "bin/sdata not built; run 'make build' first"; exit 1; }
+	@python3 scripts/repl_interrupt_test.py ./bin/sdata
+
 check-scripts:
 	@echo "Running script checks..."
 	@for t in scripts/ssd_archive_test.py scripts/check_syntax_doc_sync_test.py \

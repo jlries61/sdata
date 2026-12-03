@@ -1,0 +1,9 @@
+sdata> -- F44: Ctrl-D (ASCII EOT) on a line by itself ends the session like end-of-file.
+sdata> -- A Windows console delivers EOT as a character rather than EOF.  Nothing after
+sdata> -- the EOT line runs.
+sdata> LET X = 1
+sdata> PRINT "before"
+sdata> RUN
+before
+RUN complete. 1 records and 1 variables processed.
+sdata> 

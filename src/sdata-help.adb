@@ -806,6 +806,11 @@ package body SData.Help is
       Put_Line ("Command: QUIT | END");
       Put_Line ("Exits the interpreter.");
       Put_Line ("Execution: Immediate -- exits at once.");
+      New_Line;
+      Put_Line ("Ctrl-D on a line by itself also exits (on a Windows console, follow it with");
+      Put_Line ("Enter). In an interactive session Ctrl-C does not exit: at the prompt it");
+      Put_Line ("prints a hint; during a RUN it cancels the step (""Interrupted."") and keeps");
+      Put_Line ("the data table. A second Ctrl-C before the first takes effect exits (130).");
    end Help_QUIT;
 
    procedure Help_OPTIONS is

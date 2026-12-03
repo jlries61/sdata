@@ -864,6 +864,7 @@ In interactive mode, declarative commands such as *USE*, *NAMES*, *OUTPUT*, *DIG
 - **Terminal Handling:** Any applicable terminal settings shall be handled appropriately.
 - **Paging:** If output text would otherwise scroll off the screen, display a page at a time using: - Pager specified at command line, OR - Sensible default for the operating system
 - **Console Control:** Interactive mode provides REPL (Read-Eval-Print-Loop) environment for command entry and immediate execution.
+- **Interrupt and end of input:** When standard input is a terminal, *Ctrl-C* does not end the session. At a prompt it prints *"Use QUIT or Ctrl-D to exit."* and shows the prompt again. While a *RUN* (or a *WHILE*, *FOR* or *DO* loop within it) is executing it cancels the step, prints *"Interrupted."*, and returns to the prompt with the Data Table as it was before the *RUN*. A second *Ctrl-C* before the first has taken effect (for example while a long *SORT*, *STATS* or *SYSTEM* command that does not check for interrupts is running) ends the session with exit status 130, as *Ctrl-C* always does in batch mode and in a piped session. *Ctrl-D* on a line by itself ends the session like *QUIT*; a Windows console delivers *Ctrl-D* as a character rather than end-of-file, so there it must be followed by *Enter*.
 
 ## 7. LANGUAGE REFERENCE
 

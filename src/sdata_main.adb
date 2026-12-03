@@ -17,6 +17,7 @@ with Ada.Exceptions; use Ada.Exceptions;
 with SData.Parser; use SData.Parser;
 with SData.AST; use SData.AST;
 with SData.Version;
+with SData_Core.Signals;
 
 with SData.Interpreter; use SData.Interpreter;
 with SData_Core.Commands;
