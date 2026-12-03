@@ -1,4 +1,4 @@
-.TH SDATA 1 "2026-12-02" "sdata 0.37.28" "User Commands"
+.TH SDATA 1 "2026-12-02" "sdata 0.37.29" "User Commands"
 .SH NAME
 sdata \- statistical data interpreter for tabular data processing
 .SH SYNOPSIS
@@ -1941,6 +1941,11 @@ on
 .B USE
 (\fBOPTIONS CHARSET\fR sets only the default for output).
 Auto-detection handles UTF-8 and UTF-16 (BOM-detected).
+A file with no byte-order mark and a NUL byte among its first 4096 bytes
+(typically UTF-16 saved without a mark) is an error; name its character set with
+.BR /CHARSET=UTF\-16LE
+(or
+.BR UTF\-16BE ).
 .TP
 .B ODF / ODS
 OpenDocument Spreadsheet (ISO/IEC 26300).

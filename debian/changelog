@@ -1,3 +1,9 @@
+sdata (0.37.29-1) unstable; urgency=medium
+
+  * CSV with NUL bytes is refused in AUTO mode (F08)
+
+ -- John L. Ries <john@theyarnbard.com>  Wed, 02 Dec 2026 19:29:42 -0800
+
 sdata (0.37.28-1) unstable; urgency=medium
 
   * CSV numeric overflow/underflow on load warns (F09)
