@@ -974,6 +974,9 @@ package body SData.Help is
       New_Line;
       Put_Line ("See also: HELP LET  HELP SET  HELP BY  HELP HOLD  HELP EXECUTION");
       New_Line;
+      Put_Line ("--- Names ---");
+      Put_Line ("A name may start with a letter or an underscore (e.g. _TYPE_, _NAME_$) but not a digit.");
+      New_Line;
       Put_Line ("--- Quoted Identifiers ---");
       Put_Line ("A column or variable whose name collides with a reserved keyword, or");
       Put_Line ("contains spaces or dots, can be referenced by enclosing it in backticks:");

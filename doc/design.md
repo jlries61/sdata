@@ -121,6 +121,7 @@ Base Variable Names:
 
 - 1 to 64 characters.
 - May contain: uppercase letters, numerals, underscores.
+- May start with a letter or an underscore (e.g. *_TYPE_*, *_FREQ_*, and the *_NAME_$* column *STATS* and *TRANSPOSE* emit), but not with a numeral.
 - Case insensitive.
 
 Type Indicators:

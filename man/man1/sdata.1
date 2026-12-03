@@ -1,4 +1,4 @@
-.TH SDATA 1 "2026-12-02" "sdata 0.37.29" "User Commands"
+.TH SDATA 1 "2026-12-02" "sdata 0.37.30" "User Commands"
 .SH NAME
 sdata \- statistical data interpreter for tabular data processing
 .SH SYNOPSIS
@@ -196,7 +196,8 @@ The
 command language is statement\-based.
 Statements fall into three categories:
 .SS Identifiers and quoted identifiers
-Variable and column names consist of uppercase letters, digits, underscores,
+Variable and column names consist of uppercase letters, digits, underscores
+(a name may start with a letter or an underscore, not a digit),
 and an optional type suffix
 .RB "(" "$" " for character," "%" " for integer)".
 The language is case\-insensitive.
