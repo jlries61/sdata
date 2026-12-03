@@ -352,7 +352,7 @@ Three file formats are supported for data input and output:
   - Character set auto-detected by default.
   - Override with *CHARSET* option to correct wrong guesses.
   - Invalid characters for detected/specified charset: operation fails with error message.
-  - Any character set the system's iconv knows is accepted by name (*iconv -l* lists them), for example *LATIN1* or *WINDOWS-1252*; input is converted to UTF-8, the encoding used internally. An unknown name is an error. *AUTO* (the default) detects a UTF-16 byte-order mark and otherwise treats the file as UTF-8 without checking it; an explicit *UTF-8* rejects malformed text.
+  - Any character set the system's iconv knows is accepted by name (*iconv -l* lists them), for example *LATIN1* or *WINDOWS-1252*; input is converted to UTF-8, the encoding used internally. An unknown name is an error. *AUTO* (the default) detects a UTF-16 byte-order mark and otherwise treats the file as UTF-8 without checking it, except that a NUL byte among the first 4096 bytes is an error (the usual cause is UTF-16 saved without a byte-order mark; name it with */CHARSET=UTF-16LE* or */CHARSET=UTF-16BE*); an explicit *UTF-8* rejects malformed text.
 
 - Output (SAVE command):
 

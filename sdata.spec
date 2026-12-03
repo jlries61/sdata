@@ -1,5 +1,5 @@
 Name:           sdata
-Version:        0.37.28
+Version:        0.37.29
 Release:        1%{?dist}
 Summary:        A statistical data interpreter for processing datasets.
 
@@ -71,6 +71,9 @@ make install DESTDIR=%{buildroot} PREFIX=/usr DOCDIR=%{_docdir}/%{name}
 %{_docdir}/%{name}/LICENSE
 
 %changelog
+* Wed Dec 02 2026 John L. Ries <john@theyarnbard.com> - 0.37.29-1
+- CSV with NUL bytes is refused in AUTO mode (F08)
+
 * Wed Dec 02 2026 John L. Ries <john@theyarnbard.com> - 0.37.28-1
 - CSV numeric overflow/underflow on load warns (F09)
 

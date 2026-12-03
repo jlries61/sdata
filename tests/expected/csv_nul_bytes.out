@@ -1,0 +1,8 @@
+Error: "tests/data/utf16le_nobom.csv": contains NUL bytes, so it is not UTF-8 text; if it is UTF-16 without a byte-order mark, read it with /CHARSET=UTF-16LE or /CHARSET=UTF-16BE
+Error: "tests/data/utf16be_nobom.csv": contains NUL bytes, so it is not UTF-8 text; if it is UTF-16 without a byte-order mark, read it with /CHARSET=UTF-16LE or /CHARSET=UTF-16BE
+Dataset opened: tests/data/utf16le_nobom.csv
+1.00000 2.00000
+RUN complete. 1 records and 2 variables processed.
+Dataset opened: tests/data/utf16be_nobom.csv
+1.00000 2.00000
+RUN complete. 1 records and 2 variables processed.
