@@ -1,5 +1,5 @@
 Name:           sdata
-Version:        0.37.30
+Version:        0.37.31
 Release:        1%{?dist}
 Summary:        A statistical data interpreter for processing datasets.
 
@@ -71,6 +71,9 @@ make install DESTDIR=%{buildroot} PREFIX=/usr DOCDIR=%{_docdir}/%{name}
 %{_docdir}/%{name}/LICENSE
 
 %changelog
+* Wed Dec 02 2026 John L. Ries <john@theyarnbard.com> - 0.37.31-1
+- Quantile functions accurate to ~1e-9; no silent bracket clamping (F21)
+
 * Wed Dec 02 2026 John L. Ries <john@theyarnbard.com> - 0.37.30-1
 - Bare names may start with an underscore (F15)
 
