@@ -1,0 +1,16 @@
+Dataset opened: tests/data/leading_underscore.csv
+RUN complete. 2 records and 5 variables processed.
+Obs  _TYPE_$   _FREQ_   _TWICE  _THRICE
+---------------------------------------
+  1  B        2.00000  4.00000  6.00000
+  2  A        3.00000  6.00000  9.00000
+---------------------------------------
+Variable  N       MIN      MEAN       MAX      STD
+--------------------------------------------------
+V         2  20.00000  25.00000  30.00000  7.07107
+--------------------------------------------------
+STATS complete. 1 records and 6 variables processed.
+Obs  _NAME_$
+------------
+  1  V      
+------------

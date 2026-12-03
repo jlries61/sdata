@@ -681,6 +681,9 @@ Example -- subtotal SALARY by DEPT:
 
 See also: HELP LET  HELP SET  HELP BY  HELP HOLD  HELP EXECUTION
 
+--- Names ---
+A name may start with a letter or an underscore (e.g. _TYPE_, _NAME_$) but not a digit.
+
 --- Quoted Identifiers ---
 A column or variable whose name collides with a reserved keyword, or
 contains spaces or dots, can be referenced by enclosing it in backticks:

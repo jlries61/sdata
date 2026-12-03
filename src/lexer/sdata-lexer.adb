@@ -403,7 +403,10 @@ package body SData.Lexer is
             -- E-notation: consume E/e followed by optional sign and digits.
             Scan_Exponent (Ctx, T);
 
-         elsif Is_Letter (C) then
+         elsif Is_Letter (C) or else C = '_' then
+            --  F15: a name may start with an underscore (SAS-style _TYPE_ /
+            --  _FREQ_ columns, and the _NAME_$ column STATS and TRANSPOSE
+            --  emit); sdata-core's expression lexer already accepted this.
             while not Is_End_Of_Source (Ctx) and then (Is_Alphanumeric (Current_Char (Ctx)) or Current_Char (Ctx) = '_' or Current_Char (Ctx) = '$' or Current_Char (Ctx) = '%' or Current_Char (Ctx) = '.') loop
                Append_Char (T, Current_Char (Ctx));
                Advance (Ctx);
