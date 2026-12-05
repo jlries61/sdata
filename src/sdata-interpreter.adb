@@ -4,6 +4,7 @@
 
 with SData.Help;
 with SData_Core.Commands;
+with SData_Core.Signals;
 with SData_Core.Table;     use SData_Core.Table;
 with SData_Core.Values;    use SData_Core.Values;
 with SData_Core.Variables; use SData_Core.Variables;
@@ -2790,6 +2791,7 @@ package body SData.Interpreter is
              else Num_Records);
       begin
          for Logical_I in 1 .. Logical_Count loop
+            SData_Core.Signals.Check_Interrupt;   --  F44: Ctrl-C cancels a RUN
             Process_One_Record (Logical_I, Logical_Count, Start, Boundary,
                                 Global_Has_Write, Ctx,
                                 Pause_After => Step_Mode,
@@ -2932,6 +2934,8 @@ package body SData.Interpreter is
                      SData_Core.Commands.Execute_Record_Error
                         (1, SData_Core.Table.Get_Current_Record_Index);
                   else raise; end if;
+               when SData_Core.Interrupted =>
+                  raise;   --  F44: Ctrl-C is not a record error
                when E : others =>
                   if SData_Core.Config.Continue_On_Error then
                      Put_Line_Error ("Error: " & Friendly_Message (E));

@@ -1,4 +1,4 @@
-.TH SDATA 1 "2026-12-02" "sdata 0.37.31" "User Commands"
+.TH SDATA 1 "2026-12-02" "sdata 0.37.32" "User Commands"
 .SH NAME
 sdata \- statistical data interpreter for tabular data processing
 .SH SYNOPSIS
@@ -2052,6 +2052,23 @@ sdata> run
 sdata> save "summary.csv"
 sdata> quit
 .fi
+.PP
+When standard input is a terminal, Ctrl\-C does not end the session.
+At a prompt it prints a hint and shows the prompt again.
+During a
+.B RUN
+(including a
+.BR WHILE ,
+.B FOR
+or
+.B DO
+loop) it cancels the step, prints
+.BR Interrupted. ,
+and leaves the data table as it was.
+A second Ctrl\-C before the first has taken effect exits with status 130.
+Ctrl\-D on a line by itself ends the session like
+.BR QUIT
+(on a Windows console it must be followed by Enter).
 .SS Batch script
 .nf
 $ cat report.cmd
@@ -2082,6 +2099,10 @@ Successful completion.
 .TP
 .B 1
 An error occurred (parse error, file not found, unhandled exception, etc.).
+.TP
+.B 130
+Interrupted by Ctrl\-C (SIGINT) in batch mode, in a piped session, or by a
+second Ctrl\-C in an interactive one.
 .SH COMPATIBILITY NOTES
 .B sdata
 is a statistical data\-step interpreter, not a BASIC interpreter.

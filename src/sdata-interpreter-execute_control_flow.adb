@@ -29,7 +29,10 @@ begin
          --  exception-safe (e.g. BREAK) so it never leaks incremented.
          Ctx.Loop_Depth := Ctx.Loop_Depth + 1;
          begin
-            while Is_True (Evaluate (Stmt.While_Cond)) loop Execute_List (Stmt.While_Body, Ctx); end loop;
+            while Is_True (Evaluate (Stmt.While_Cond)) loop
+               SData_Core.Signals.Check_Interrupt;   --  F44
+               Execute_List (Stmt.While_Body, Ctx);
+            end loop;
          exception
             when others => Ctx.Loop_Depth := Ctx.Loop_Depth - 1; raise;
          end;
@@ -50,6 +53,7 @@ begin
                Ctx.Loop_Depth := Ctx.Loop_Depth + 1;
                begin
                   while (ST > 0.0 and then Current_I <= E) or else (ST < 0.0 and then Current_I >= E) loop
+                     SData_Core.Signals.Check_Interrupt;   --  F44
                      declare
                         Loop_Val : constant Value := (Kind => Val_Numeric, Num_Val => Current_I);
                         For_Var_Name : constant String := Stmt.For_Var (1 .. Stmt.For_Var_Len);
@@ -73,6 +77,7 @@ begin
          Ctx.Loop_Depth := Ctx.Loop_Depth + 1;
          begin
             loop
+               SData_Core.Signals.Check_Interrupt;   --  F44
                Execute_List (Stmt.Do_Body, Ctx);
                exit when Is_True (Evaluate (Stmt.Until_Cond));
             end loop;

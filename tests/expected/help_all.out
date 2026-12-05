@@ -565,6 +565,11 @@ Command: QUIT | END
 Exits the interpreter.
 Execution: Immediate -- exits at once.
 
+Ctrl-D on a line by itself also exits (on a Windows console, follow it with
+Enter). In an interactive session Ctrl-C does not exit: at the prompt it
+prints a hint; during a RUN it cancels the step ("Interrupted.") and keeps
+the data table. A second Ctrl-C before the first takes effect exits (130).
+
 Command: OPTIONS [key value]
 Sets a runtime option. Execution: Immediate -- takes effect at once.
 With no arguments, OPTIONS lists all current option values.

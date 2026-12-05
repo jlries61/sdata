@@ -215,6 +215,8 @@ begin
                         SData_Core.Commands.Execute_Record_Error
                            (1, SData_Core.Table.Get_Current_Record_Index);
                      else raise; end if;
+                  when SData_Core.Interrupted =>
+                     raise;   --  F44: Ctrl-C is not a record error
                   when E : others =>
                      --  An Ada runtime check failing here (overflow, range)
                      --  is a user-data problem; do not leak its file:line text.

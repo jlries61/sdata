@@ -33,7 +33,6 @@ with SData_Core.Signals;
 --  in sdata-core (output-column type upgrade).  See SOFTWARE_STANDARDS_REVIEW §5.3.
 with SData_Core.Table;
 with SData_Core.Values;
-pragma Unreferenced (SData_Core.Signals);
 
 procedure SData_Main is
 
