@@ -17,7 +17,6 @@ with Ada.Exceptions; use Ada.Exceptions;
 with SData.Parser; use SData.Parser;
 with SData.AST; use SData.AST;
 with SData.Version;
-with SData_Core.Signals;
 
 with SData.Interpreter; use SData.Interpreter;
 with SData_Core.Commands;
@@ -34,7 +33,6 @@ with SData_Core.Signals;
 --  in sdata-core (output-column type upgrade).  See SOFTWARE_STANDARDS_REVIEW §5.3.
 with SData_Core.Table;
 with SData_Core.Values;
-pragma Unreferenced (SData_Core.Signals);
 
 procedure SData_Main is
 
