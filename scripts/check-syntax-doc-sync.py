@@ -26,7 +26,9 @@ Usage:
 
 Escape hatch: a commit message trailer of the form
     Doc-Sync: not-applicable -- <reason>
-anywhere in the diffed commit range skips the check (logged, not silent)
+anywhere in the diffed commit range skips the check (reported on stderr,
+not silent; the durable record is the trailer itself, found with
+`git log --grep='^Doc-Sync: not-applicable'`)
 for non-syntax changes to the trigger-set files (e.g. internal parser
 refactors, bug fixes that add no new syntax). This is an audit trail for
 the next periodic milestone review (feynman / codebase-skeptic), not a
@@ -160,8 +162,9 @@ def main() -> None:
     if status == "escaped":
         print("check-syntax-doc-sync: SKIPPED (Doc-Sync: not-applicable "
               f"trailer present) -- {', '.join(detail)} changed with no "
-              "doc update. Logged for the next milestone audit to "
-              "spot-check.", file=sys.stderr)
+              "doc update. The trailer is the audit record: find such "
+              "commits with git log --grep='^Doc-Sync: not-applicable'.",
+              file=sys.stderr)
         return
 
     # status == "stale"

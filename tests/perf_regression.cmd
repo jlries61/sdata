@@ -6,9 +6,11 @@
 --   2. transient /APPEND build   (Add_Row/Set_Value copy-per-cell)
 --   3. BY re-sort                (BY dispatched per record)
 --
--- With the linear implementations this finishes in ~1-2s.  If any path
--- regresses to O(n^2), 20k/40k rows take minutes and this test blows the
--- harness 10s per-test timeout (TIMEOUT in the Makefile) -> the suite fails.
+-- With the linear implementations this takes about 3.6 s on a single-core
+-- box (measured 2026-12-02): under 3x headroom, so a busy machine can trip
+-- it.  If any path regresses to O(n^2), 20k/40k rows take minutes and this
+-- test blows the harness 10s per-test timeout (TIMEOUT in the Makefile) ->
+-- the suite fails.
 -- The point is the time bound; the printed count is just a correctness anchor.
 OPTIONS SAVEOVERWRT YES
 
