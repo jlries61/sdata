@@ -149,3 +149,4 @@ tests/data/output_fc_crlf.txt
 tests/data/output_fc_u16.txt
 tests/data/output_ascii_rej.txt
 tests/data/aggregate_large_group_gen.csv
+tests/data/cli_use_save_options_out.csv

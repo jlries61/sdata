@@ -1,5 +1,5 @@
 Name:           sdata
-Version:        0.37.32
+Version:        0.37.33
 Release:        1%{?dist}
 Summary:        A statistical data interpreter for processing datasets.
 
@@ -71,6 +71,9 @@ make install DESTDIR=%{buildroot} PREFIX=/usr DOCDIR=%{_docdir}/%{name}
 %{_docdir}/%{name}/LICENSE
 
 %changelog
+* Fri Dec 11 2026 John L. Ries <john@theyarnbard.com> - 0.37.33-1
+- -s <file> now saves the dataset (it was treated as a bare SAVE); -u/-s built through the parser (P-11)
+
 * Wed Dec 02 2026 John L. Ries <john@theyarnbard.com> - 0.37.32-1
 - Ctrl-C in the REPL cancels a running step or prints a hint; Ctrl-D exits on Windows (F44)
 
