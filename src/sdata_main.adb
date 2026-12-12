@@ -68,6 +68,29 @@ procedure SData_Main is
 
    function Parse_Command_Line return Parsed_Args is separate;
 
+   --  Runs `<Verb> "<Path>"` as if it were a script line, so the -u and -s
+   --  options get exactly the statement the parser builds for USE and SAVE.
+   --  Building the node by hand missed SAVE's Save_List, and an empty
+   --  Save_List means a bare SAVE (cancel): -s saved nothing (P-11).
+   --  Embedded double quotes are doubled, the language's own escape.
+   procedure Execute_File_Statement (Verb : String; Path : String) is
+      Quoted : Unbounded_String;
+      Line_Ctx : Parser_Context;
+      Stmt : Statement_Access;
+   begin
+      for C of Path loop
+         if C = '"' then
+            Append (Quoted, """""");
+         else
+            Append (Quoted, C);
+         end if;
+      end loop;
+      Initialize (Line_Ctx, Verb & " """ & To_String (Quoted) & """");
+      Stmt := Parse_Program (Line_Ctx);
+      Execute (Stmt);
+      SData.AST.Free_Program (Stmt);
+   end Execute_File_Statement;
+
    Ctx  : Parser_Context;
    Prog : Statement_Access;
    Args : Parsed_Args;
@@ -127,28 +150,15 @@ begin
       SData_Core.IO.Open_Output (Output_File (1 .. Output_File_Len));
    end if;
 
-   --  Verify that a command file was provided.
+   --  -u <file>: equivalent to a USE statement (design.md §8.1).
    if Input_File_Len > 0 then
-      declare
-         Stmt : Statement_Access := new Statement (Stmt_USE);
-      begin
-         Stmt.File_Path (1 .. Input_File_Len) := Input_File_Path (1 .. Input_File_Len);
-         Stmt.File_Len := Input_File_Len;
-         SData.Interpreter.Execute (Stmt);
-         SData.AST.Free_Program (Stmt);
-      end;
+      Execute_File_Statement ("USE", Input_File_Path (1 .. Input_File_Len));
    end if;
 
-   --  Verify if an output dataset was provided via -s.
+   --  -s <file>: equivalent to a SAVE statement (design.md §8.1).
    if Output_Dataset_Len > 0 then
-      declare
-         Stmt : Statement_Access := new Statement (Stmt_SAVE);
-      begin
-         Stmt.File_Path (1 .. Output_Dataset_Len) := Output_Dataset_Path (1 .. Output_Dataset_Len);
-         Stmt.File_Len := Output_Dataset_Len;
-         SData.Interpreter.Execute (Stmt);
-         SData.AST.Free_Program (Stmt);
-      end;
+      Execute_File_Statement
+        ("SAVE", Output_Dataset_Path (1 .. Output_Dataset_Len));
    end if;
 
    if Args.Filename_Len = 0 then

@@ -1,3 +1,9 @@
+sdata (0.37.33-1) unstable; urgency=medium
+
+  * -s <file> now saves the dataset (it was treated as a bare SAVE); -u/-s built through the parser (P-11)
+
+ -- John L. Ries <john@theyarnbard.com>  Fri, 11 Dec 2026 17:20:15 -0800
+
 sdata (0.37.32-1) unstable; urgency=medium
 
   * Ctrl-C in the REPL cancels a running step or prints a hint; Ctrl-D exits on Windows (F44)
