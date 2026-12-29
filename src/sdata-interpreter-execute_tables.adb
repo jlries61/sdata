@@ -112,10 +112,16 @@ procedure Execute_Tables (Stmt : Statement_Access) is
    --  column in a single indexed query, and its values are copied into a
    --  local vector indexed by physical row, which every later pass (every BY
    --  group, every request naming that variable) reads in O(1).  The cache
-   --  holds at most Max_Table_Cells gathered cells -- the user's own memory
-   --  budget -- and is flushed when the next request's columns would not
-   --  fit; a request's own columns are always gathered.  Results are
-   --  identical with or without the cache.
+   --  is flushed when the next request's columns would not fit in
+   --  Max_Table_Cells gathered cells -- the user's own memory budget -- but
+   --  a request's own columns are always gathered, so one K-way request
+   --  holds K columns even past the budget (STATS likewise holds a column).
+   --  It is used only when the table is large enough to have spilled
+   --  (total cells >= Max_Table_Cells, an approximation: a wrong guess
+   --  costs speed, never results) and the SELECT keeps at least a quarter
+   --  of the rows -- for fewer, a full column read costs more than reading
+   --  the selected rows (the same rule as STATS's Gather_Group_Values).
+   --  Results are identical with or without the cache.
    package Value_Vectors is new Ada.Containers.Vectors (Positive, Values.Value,
                                                         Values."=");
    package Column_Caches is new Ada.Containers.Indefinite_Hashed_Maps
@@ -126,7 +132,7 @@ procedure Execute_Tables (Stmt : Statement_Access) is
       "="             => Value_Vectors."=");
    Cache       : Column_Caches.Map;   --  upper-cased name -> column values
    Table_Rows  : constant Natural := SData_Core.Table.Row_Count;
-   Use_Cache   : constant Boolean :=
+   Use_Cache   : Boolean :=   --  narrowed by the SELECT share below
      SData_Core.Config.Max_Table_Cells > 0
      and then Long_Long_Integer (Table_Rows)
                 * Long_Long_Integer (SData_Core.Table.Column_Count)
@@ -166,12 +172,20 @@ procedure Execute_Tables (Stmt : Statement_Access) is
             Col  : Value_Vectors.Vector;
          begin
             if not Cache.Contains (Name) then
-               SData_Core.Table.Prefetch_Column (Name);
-               Col.Reserve_Capacity (Ada.Containers.Count_Type (Table_Rows));
-               for P in 1 .. Table_Rows loop
-                  Col.Append (SData_Core.Table.Get_Value (P, Name));
-               end loop;
+               --  Fill the vector in place in the map: inserting a filled
+               --  one would copy the whole column.
                Cache.Insert (Name, Col);
+               SData_Core.Table.Prefetch_Column (Name);
+               declare
+                  Dest : Value_Vectors.Vector renames
+                    Cache.Reference (Name).Element.all;
+               begin
+                  Dest.Reserve_Capacity
+                    (Ada.Containers.Count_Type (Table_Rows));
+                  for P in 1 .. Table_Rows loop
+                     Dest.Append (SData_Core.Table.Get_Value (P, Name));
+                  end loop;
+               end;
             end if;
          end;
          V := V.Next;
@@ -1620,7 +1634,14 @@ begin
       Multi_Group : constant Boolean :=
         SData_Core.Table.By_Var_Count > 0
           and then Natural (Groups.Length) > 1;
+      Selected    : Natural := 0;
    begin
+      for G of Groups loop
+         Selected := Selected + Natural (G.Length);
+      end loop;
+      Use_Cache := Use_Cache
+        and then Long_Long_Integer (Selected) * 4
+                   >= Long_Long_Integer (Table_Rows);
       for G of Groups loop
          if Multi_Group then
             Put_By_Header (G.First_Element);

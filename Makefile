@@ -169,8 +169,9 @@ check: build
 	@#  TABLES on a spilled table (tables_spill_perf.cmd) -- gitignored,
 	@#  generated at test time: 10,000 rows x 41 columns, read with a small
 	@#  MAXINTAB so it spills. Each TABLES pass used to re-read the whole
-	@#  spilled table through segment loads (over 20 s); gathered columns finish
-	@#  well inside the suite's 10 s limit, so a regression times out.
+	@#  spilled table through segment loads (over 20 s); gathered columns take
+	@#  a few seconds, so with tables_spill_perf.timeout's 15 s a regression
+	@#  times out.
 	@mkdir -p tests/data/tables_spill_gen; \
 	 awk 'BEGIN { printf "ID"; for (c = 1; c <= 39; c++) printf ",V%d$$", c; print ",G"; \
 	              for (r = 1; r <= 10000; r++) { printf "%d", r; \
