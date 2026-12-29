@@ -150,7 +150,8 @@ package body SData.Help is
       Put_Line ("  file exists (x.data -> x.names; .NAMES first for an all-uppercase");
       Put_Line ("  extension), and as CSV when it does not.  An explicit /FMT= or");
       Put_Line ("  --infmt always decides: USE ""x.data"" /FMT=CSV reads a CSV even");
-      Put_Line ("  if x.names exists.  /FMT=C5 on a bare name appends .DATA.");
+      Put_Line ("  if x.names exists.  With an explicit C5 format (/FMT=C5 or");
+      Put_Line ("  --infmt c5), a bare name gets .DATA.");
       Put_Line ("  Every attribute becomes a column, ignore attributes included:");
       Put_Line ("  continuous -> numeric; value lists, discrete N, ignore, date,");
       Put_Line ("  time, timestamp, label -> character ($ appended).  Computed");

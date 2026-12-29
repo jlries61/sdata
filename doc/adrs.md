@@ -3675,11 +3675,12 @@ description, not a C5 declaration. Full design: `doc/specs/2026-12-28-c5-input-f
    `/FMT=` on `USE` or in a dataset's parenthesized options, or `--infmt` (every recognised
    `--infmt` value counts as explicit). Otherwise the file is read as C5 if its `.names` partner
    exists, and as CSV if it doesn't. There is **no fallback**: a partner that doesn't parse is an
-   error naming the file and line, never a silent switch to CSV. `/FMT=CSV` is how to read the UCI
-   prose case. The `.csv` / `.ods` / `.xlsx` precedence is unchanged.
-3. **Spelling.** `/FMT=C5` with the alias `/FMT=C45`, `USE` only; `--infmt c5`. With `/FMT=C5`, an
-   unquoted name with no extension gets `.DATA` rather than `.CSV`, as `SAVE /FMT=ODF` picks `.ODS`.
-   `-u` keeps taking a file name, so `-u x.data` follows the rule in 2.
+   error naming the file, line and offending text, never a silent switch to CSV. `/FMT=CSV` is how
+   to read the UCI prose case. The `.csv` / `.ods` / `.xlsx` precedence is unchanged.
+3. **Spelling.** `/FMT=C5` with the alias `/FMT=C45`, `USE` only; `--infmt c5`. With an explicit C5
+   format (`/FMT=C5` or `--infmt c5`), an unquoted name with no extension gets `.DATA` rather than
+   `.CSV`, as `SAVE /FMT=ODF` picks `.ODS`. `-u` keeps taking a file name, so `-u x.data` follows
+   the rule in 2. `--infmt` and `--outfmt` values are compared case-insensitively.
 4. **Everything loads; nothing is invented.** Every attribute becomes a column, `ignore` included
    (user decision). Discrete attributes are character. There is no automatic numeric detection for
    numeric-looking value lists (deferred, user decision); `/TYPES=` is the remedy and matches the

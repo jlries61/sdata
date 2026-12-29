@@ -2,14 +2,18 @@
 --  License: GNU General Public License v3 or later
 --  See LICENSE or <https://www.gnu.org/licenses/gpl-3.0.html>
 
+with Ada.Characters.Handling;
+
 separate (SData_Main)
 function Parse_Command_Line return Parsed_Args is
    Result : Parsed_Args;
    Idx    : Positive := 1;
 
    --  --infmt: every recognised value is an explicit input format, which
-   --  beats the C5 .data/.test/.cases extension rule (ADR-085).
-   procedure Set_Input_Format (Val : String) is
+   --  beats the C5 .data/.test/.cases extension rule (ADR-085).  Values
+   --  compare case-insensitively (--infmt=C5 is --infmt=c5).
+   procedure Set_Input_Format (Raw : String) is
+      Val : constant String := Ada.Characters.Handling.To_Lower (Raw);
    begin
       if Val = "csv" then Input_Format := CSV;
       elsif Val = "ods" or Val = "odf" then Input_Format := ODF;
@@ -21,8 +25,10 @@ function Parse_Command_Line return Parsed_Args is
    end Set_Input_Format;
 
    --  --outfmt: False (after reporting the error) for c5, which is
-   --  read-only; unrecognised values are ignored, as before.
-   function Set_Output_Format (Val : String) return Boolean is
+   --  read-only; unrecognised values are ignored, as before.  Values
+   --  compare case-insensitively, so --outfmt=C5 is refused too.
+   function Set_Output_Format (Raw : String) return Boolean is
+      Val : constant String := Ada.Characters.Handling.To_Lower (Raw);
    begin
       if Val = "csv" then Output_Format := CSV;
       elsif Val = "ods" or Val = "odf" then Output_Format := ODF;

@@ -445,9 +445,9 @@ Quinlan's C4.5 / C5.0 (See5) format is **read-only**: *USE* reads it, nothing wr
 
   - The names file is the data file's path with its extension replaced by *.names*. If the data file's extension is all uppercase, *.NAMES* is tried first, then *.names*; otherwise the reverse.
   - For a *.data*, *.test* or *.cases* file (extension compared case-insensitively), an **explicit** format always decides: */FMT=* on the *USE* statement or in a dataset's parenthesized options, or *--infmt* on the command line. *USE "x.data" /FMT=CSV* reads *x.data* as CSV even when *x.names* exists, which is how to read a UCI dataset whose *.names* file is a prose description.
-  - Otherwise the file is read as C4.5 / C5.0 **if its names file exists**, and as CSV, exactly as for any other extension, if it doesn't. There is no fallback: a names file that does not parse is an error giving the names file, the line number and the problem, and nothing is loaded.
+  - Otherwise the file is read as C4.5 / C5.0 **if its names file exists**, and as CSV, exactly as for any other extension, if it doesn't. There is no fallback: a names file that does not parse is an error giving the names file, the line number and the offending text (the declaration being read, cut to about 40 characters), and nothing is loaded.
   - With an explicit C5 format and no names file, the error names both candidates tried, e.g. *C5: names file not found for "q.data" (tried "q.names", "q.NAMES")*.
-  - The format is named *C5* (*/FMT=C5*, or its alias */FMT=C45*; *--infmt c5* on the command line). With */FMT=C5*, an unquoted file name with no extension gets *.DATA* rather than *.CSV*.
+  - The format is named *C5* (*/FMT=C5*, or its alias */FMT=C45*; *--infmt c5* on the command line). With an explicit C5 format (*/FMT=C5* or *--infmt c5*), an unquoted file name with no extension gets *.DATA* rather than *.CSV*.
 
 - The names file:
 
@@ -456,7 +456,7 @@ Quinlan's C4.5 / C5.0 (See5) format is **read-only**: *USE* reads it, nothing wr
   - An unescaped *.* ends a declaration when it is followed by whitespace, *|* or the end of the file; a *.* inside a token such as *1.5* does not.
   - The first declaration names the class, in one of two forms:
     - (a) a single name that is declared later as an attribute. That attribute is the **target**; it needs no extra column, and *USE* prints *Target attribute:* followed by its column name. A single name that matches no declared attribute is an error (it is not taken as a one-value class list).
-    - (b) a comma-separated list of class values (classic C4.5). The class is the last field of each case and becomes an extra, final character column named *CLASS$*, whose values are checked against the list.
+    - (b) a comma-separated list of class values (classic C4.5). The class is the last field of each case and becomes an extra, final character column named *CLASS$*, whose values are checked against the list. If an attribute already has that name, the usual duplicate-name rule applies: the later column, the class, gets a numeric tail (the attribute is *CLASS$* and the class column *CLASS_2$*), with a warning.
   - Each attribute declaration has the form *name*: *type*. and becomes a column as follows:
 
     | C4.5 / C5.0 type | Column |
@@ -469,7 +469,7 @@ Quinlan's C4.5 / C5.0 (See5) format is **read-only**: *USE* reads it, nothing wr
     | *label* | character, “$” appended |
     | *name* := *expression* | no column; the data file has no field for it, and one note per file lists the computed attributes that were skipped |
 
-  - Not supported: sdata has no date or time type, so those columns are text. *[ordered]* is accepted but not used: the declared order is not kept, and sorting such a column is lexical. Computed attributes (*:=*) are not evaluated.
+  - Not supported: sdata has no date or time type, so those columns are text. *[ordered]* is accepted but not used: the declared order is not kept, and sorting such a column is lexical. Computed attributes (*:=*) are not evaluated. There is no option to pair a data file with a differently named names file (copy or rename it), and no reading from zip archives.
   - *attributes included:* and *attributes excluded:* declarations are accepted and ignored, with one warning; every attribute is loaded.
   - Column names keep their spaces and punctuation; reference such a column with backticks (§3.2). A name that already ends in “$” or “%” follows the same suffix rules as a CSV header. A name longer than 64 characters, counting the appended “$”, is cut to 64 with a warning; if two cut names collide, the later one gets a numeric tail (*_2*, *_3*, … still within 64 characters and keeping the “$”) and a warning, so no column is lost.
   - A discrete column is always loaded as character. To make one integer or floating point, declare it with */TYPES=* (e.g. */TYPES="VISITS%"*). */TYPES=* names the columns as finally loaded (after any 64-character cut) and follows its usual rule: the declared type wins, and a value that cannot be represented in it becomes missing, with the capped warning.
@@ -536,7 +536,7 @@ Quinlan's C4.5 / C5.0 (See5) format is **read-only**: *USE* reads it, nothing wr
 
   - Default extension appended if none present:
 
-    - Data files (*USE*/*SAVE*): *.CSV* (*USE /FMT=C5*: *.DATA*)
+    - Data files (*USE*/*SAVE*): *.CSV* (*USE* with an explicit C5 format, */FMT=C5* or *--infmt c5*: *.DATA*)
     - Console output files (*OUTPUT*): *.DAT*
     - Scripts (*SUBMIT*): *.CMD*
 
@@ -2436,7 +2436,7 @@ Diagnostics:
 Input Control:
 
 - *-u *\<filename**\>: Open the specified file as the input dataset (Equivalent to a *USE* statement).
-- *--infmt* \<*format*\> or *--infmt=*\<*format*\>: Specify the format of the input dataset: *csv*, *ods* or *odf*, *xlsx* or *ooxml*, or *c5* (C4.5 / C5.0). It is used by the *-u* dataset and by any *USE* without */FMT=*. It counts as an explicit format, so for a *.data*, *.test* or *.cases* file it decides between C4.5 / C5.0 and CSV, overriding the names-file rule (§4.1).
+- *--infmt* \<*format*\> or *--infmt=*\<*format*\>: Specify the format of the input dataset: *csv*, *ods* or *odf*, *xlsx* or *ooxml*, or *c5* (C4.5 / C5.0), in any case. It is used by the *-u* dataset and by any *USE* without */FMT=*. It counts as an explicit format, so for a *.data*, *.test* or *.cases* file it decides between C4.5 / C5.0 and CSV, overriding the names-file rule (§4.1).
 
 Output Control:
 
@@ -2444,7 +2444,7 @@ Output Control:
 - *-p* \<specstr\>: Pager specification for interactive mode.
 - *-q*: Suppress writing of console output to standard output (can be undone with *ECHO ON*).
 - *-s*: Open the specified file as the output dataset (Equivalent to a *SAVE* statement).
-- *--outfmt*: Specify the format of the output dataset (ignored unless the *-s* option is specified): *csv*, *ods* or *odf*, *xlsx* or *ooxml*. *--outfmt c5* is an error (exit status 1), because C4.5 / C5.0 is read-only.
+- *--outfmt*: Specify the format of the output dataset: *csv*, *ods* or *odf*, *xlsx* or *ooxml*, in any case. It is used by the *-s* dataset and by any *SAVE* without */FMT=*. *--outfmt c5* is an error (exit status 1), because C4.5 / C5.0 is read-only.
 
 #### 8.12 Argument
 

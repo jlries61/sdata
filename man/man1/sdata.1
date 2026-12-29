@@ -2011,12 +2011,14 @@ reads a CSV even when
 exists, and
 .B /FMT=C5
 with no names file is an error naming both candidates.
-With
-.BR /FMT=C5 ,
+With an explicit C5 format
+.RB ( /FMT=C5
+or
+.BR "\-\-infmt c5" ),
 an unquoted name with no extension gets
 .BR .DATA .
-A names file that does not parse is an error giving the file and line;
-nothing is loaded.
+A names file that does not parse is an error giving the file, the line
+and the offending text; nothing is loaded.
 .IP
 Names file:
 .B |

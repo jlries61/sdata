@@ -1,0 +1,11 @@
+Warning: "tests/data/c5/classdup.data": duplicate column name "CLASS$" -- renamed "CLASS_2$"
+Dataset opened: tests/data/c5/classdup.data
+Permanent Variables (Table Columns):
+CLASS$ HEIGHT CLASS_2$
+Session Variables (SET):
+(none)
+Obs  CLASS$   HEIGHT  CLASS_2$
+------------------------------
+  1  x       1.50000  good    
+  2  y       2.00000  bad     
+------------------------------

@@ -1,4 +1,4 @@
-Error: C5: "tests/data/c5/prose.names", line 6: expected ':' after attribute name
+Error: C5: "tests/data/c5/prose.names", line 6: expected ':' after attribute name: "3"
 Dataset opened: tests/data/c5/prose.data
 Permanent Variables (Table Columns):
 ID SCORE LABEL$
