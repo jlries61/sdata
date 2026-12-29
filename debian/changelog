@@ -1,3 +1,9 @@
+sdata (0.37.34-1) unstable; urgency=medium
+
+  * USE /CHARSET=UTF-16 reads the byte order from a byte-order mark; a UTF-16BE file no longer loads as garbage (P-3)
+
+ -- John L. Ries <john@theyarnbard.com>  Fri, 11 Dec 2026 17:50:11 -0800
+
 sdata (0.37.33-1) unstable; urgency=medium
 
   * -s <file> now saves the dataset (it was treated as a bare SAVE); -u/-s built through the parser (P-11)
