@@ -1,0 +1,8 @@
+Dataset opened: tests/data/names_quoting_arrays.csv
+USE: not registering "Q" as an array from Q(1)..Q(n): "Q" already exists as a scalar variable. The "Q(n)" columns are still loaded; reference them with the backtick form, e.g. `Q(1)`.
+Permanent Variables (Table Columns):
+ID Q `Q(1)` `Q(2)` `R(0)` `S(01)` `S(02)` T(1) T(3) S(1) S(2) T(2)
+Session Variables (SET):
+(none)
+1.00000 10.00000 11.00000 12.00000 13.00000 14.00000 15.00000 16.00000 17.00000
+RUN complete. 1 records and 12 variables processed.

@@ -3725,8 +3725,11 @@ be pasted back as input (user decision, 2026-12-29). The test mirrors the lexer:
 1. A bare name is an ASCII letter or `_`, followed by ASCII letters, digits, `_`, `$`, `%` or `.`,
    and is not a reserved keyword (case ignored; `SData.Reserved_Keywords`). Function names are
    not keywords and stay bare.
-2. An array element column `base(n)` (ADR-041: `n` a positive integer, no leading zeros, `base`
-   bare) also stays bare, because a script writes it as a subscript.
+2. An array element column `base(n)` stays bare only when a bare subscript `base(n)` actually
+   reaches it: `base` is a registered array, `n` is within its range and written without leading
+   zeros, and the array maps element `n` to this column. USE does not register an array whose base
+   is also a plain column (it then advises the backtick form itself), and `R(0)` or `S(01)` name no
+   element, so those are quoted. The check asks the array table rather than the name's shape.
 3. Anything else is shown in backticks: `` `REGISTRATION GENDER$` ``, `` `BY` ``, `` `1ST` ``,
    `` `CAFé` ``.
 4. A name containing a backtick or a line break cannot be quoted (backticks have no escape) and is
@@ -3737,7 +3740,8 @@ be pasted back as input (user decision, 2026-12-29). The test mirrors the lexer:
 person to read, where backticks would only add clutter. data-vandal's output is unchanged.
 
 **Consequences.** Supersedes the quoted-identifiers design's display rule for NAMES only (the
-design.md §3.2 bullet is rewritten). Every NAMES listing that includes such a name changes; 17
-existing expected outputs gained backticks and nothing else. `SData.Reserved_Keywords` gains
-`Display_Name`, and its keyword set (already the USE-time warning's) now also decides quoting, so
-it must stay in step with the lexer's keyword chain as before.
+design.md §3.2 bullet is rewritten). Every NAMES listing that includes such a name changes; the
+affected expected outputs gained backticks and nothing else (every changed line is a NAMES line).
+`SData.Reserved_Keywords` gains `Display_Name`, which now depends on `SData_Core.Variables` for
+the array check; its keyword set (already the USE-time warning's) also decides quoting, so it
+must stay in step with the lexer's keyword chain as before.

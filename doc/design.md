@@ -157,7 +157,7 @@ Quoted Identifiers (Backtick Form):
 - The identifier between backticks is taken verbatim and upper-cased on lookup, exactly like a bare identifier.
 - Examples: `` `AS` `` (column named AS), `` `col with spaces` `` (column with embedded spaces).
 - Empty backticks (` `` `) and unterminated or newline-containing backtick sequences are lexical errors.
-- *NAMES* shows a name in backticks when it could not be typed bare, so its listing can be pasted back into a script (ADR-086): a bare name is an ASCII letter or *\_* followed by ASCII letters, digits, *\_*, *\$*, *%* or *.*, and is not a reserved keyword; an array element column *base(n)* also stays bare, since a script writes it as a subscript. A name containing a backtick or a line break cannot be quoted and is shown as it is. Error messages and the headings of command output (*TABLES*, *STATS*, *DISPLAY*) show the bare name.
+- *NAMES* shows a name in backticks when it could not be typed bare, so its listing can be pasted back into a script (ADR-086): a bare name is an ASCII letter or *\_* followed by ASCII letters, digits, *\_*, *\$*, *%* or *.*, and is not a reserved keyword; an array element column *base(n)* stays bare only when a bare subscript *base(n)* reaches it (*base* is a registered array, *n* is in range and has no leading zeros), and is quoted otherwise. A name containing a backtick or a line break cannot be quoted and is shown as it is. Error messages and the headings of command output (*TABLES*, *STATS*, *DISPLAY*) show the bare name.
 - When *USE* loads a dataset with column names matching reserved keywords, an advisory warning is emitted showing the backtick form to use. This warning is controlled by *OPTIONS WARNRESERVED* (default: YES).
 
 ### 3.3 Arrays

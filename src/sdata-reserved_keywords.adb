@@ -3,6 +3,7 @@
 --  See LICENSE or <https://www.gnu.org/licenses/gpl-3.0.html>
 
 with Ada.Characters.Handling; use Ada.Characters.Handling;
+with SData_Core.Variables;
 
 package body SData.Reserved_Keywords is
 
@@ -117,7 +118,11 @@ package body SData.Reserved_Keywords is
       end Is_Ident;
 
       --  Name is typeable bare: an identifier, or an array element column
-      --  base(n) -- which a script writes as a subscript (ADR-041).
+      --  base(n) that a bare subscript base(n) actually reaches (ADR-041).
+      --  A shape test is not enough: USE skips registering an array whose
+      --  base is also a plain column, a subscript 0 or with leading zeros
+      --  names no element, and a virtual array maps n elsewhere -- so ask
+      --  the array table which column base(n) resolves to.
       function Is_Bare return Boolean is
          Open : Natural := 0;
       begin
@@ -133,7 +138,10 @@ package body SData.Reserved_Keywords is
                exit;
             end if;
          end loop;
-         if Open = 0 or else Open + 1 > Name'Last - 1 then
+         if Open = 0 or else Open + 1 > Name'Last - 1
+           or else Name (Open + 1) not in '1' .. '9'
+           or else Name'Last - 1 - Open > 9   --  keeps n within Integer
+         then
             return False;
          end if;
          for I in Open + 1 .. Name'Last - 1 loop
@@ -141,7 +149,28 @@ package body SData.Reserved_Keywords is
                return False;
             end if;
          end loop;
-         return Is_Ident (Name (Name'First .. Open - 1));
+         declare
+            Base : constant String := Name (Name'First .. Open - 1);
+            N    : constant Integer :=
+              Integer'Value (Name (Open + 1 .. Name'Last - 1));
+            Lo, Hi : Integer;
+         begin
+            if not (Is_Ident (Base)
+                    and then SData_Core.Variables.Has_Array (Base))
+            then
+               return False;
+            end if;
+            SData_Core.Variables.Get_Array_Bounds (Base, Lo, Hi);
+            return N in Lo .. Hi
+              and then To_Upper
+                         (SData_Core.Variables.Get_Array_Element_Column
+                            (Base, N))
+                       = To_Upper (Name);
+         end;
+      exception
+         --  A virtual array with fewer constituents than its range.
+         when Constraint_Error =>
+            return False;
       end Is_Bare;
    begin
       if Is_Bare then

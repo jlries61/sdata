@@ -2962,14 +2962,28 @@ begin
       Check ("NQ-10 a backtick cannot be quoted: printed bare",
              D ("A`B C"), "A`B C");
       Check ("NQ-11 function names are not keywords", D ("SQRT"), "SQRT");
-      Check ("NQ-12 array element column stays bare", D ("A(1)"), "A(1)");
-      Check ("NQ-13 multi-digit subscript stays bare",
-             D ("SCORE%(12)"), "SCORE%(12)");
+      --  base(n) with no array registered: a bare A(1) would be a call.
+      Check ("NQ-12 unregistered base(n) is quoted", D ("A(1)"), "`A(1)`");
       Check ("NQ-14 non-integer subscript is quoted",
              D ("A(B)"), "`A(B)`");
       Check ("NQ-15 empty subscript is quoted", D ("A()"), "`A()`");
       Check ("NQ-16 subscript on a bad base is quoted",
              D ("A B(1)"), "`A B(1)`");
+      --  NQ-17: once SCORE(1), SCORE(2) are registered as an array (as USE
+      --  does), bare SCORE(1) reaches the column and stays bare; a
+      --  non-canonical subscript still does not.
+      SData_Core.Table.Clear;
+      SData_Core.Table.Add_Column ("SCORE(1)", SData_Core.Table.Col_Numeric);
+      SData_Core.Table.Add_Column ("SCORE(2)", SData_Core.Table.Col_Numeric);
+      SData_Core.Variables.Register_Subscripted_Columns;
+      Check ("NQ-17 registered element stays bare",
+             D ("SCORE(2)"), "SCORE(2)");
+      Check ("NQ-17b leading-zero subscript is quoted",
+             D ("SCORE(02)"), "`SCORE(02)`");
+      Check ("NQ-17c zero subscript is quoted", D ("SCORE(0)"), "`SCORE(0)`");
+      Check ("NQ-17d out-of-range subscript is quoted",
+             D ("SCORE(9)"), "`SCORE(9)`");
+      SData_Core.Table.Clear;
    end;
 
    ---------------------------------------------------------------------------

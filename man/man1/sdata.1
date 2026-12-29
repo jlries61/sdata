@@ -245,10 +245,12 @@ and unterminated or multi\-line backtick strings are lexical errors.
 .B NAMES
 shows a name in backticks when it could not be typed bare (it contains a
 space or other punctuation, starts with a digit, or is a reserved keyword),
-so its listing can be pasted back into a script; an array element column
+so its listing can be pasted back into a script.
+An array element column
 .I base(n)
-stays bare.
-A name containing a backtick cannot be quoted and is shown as it is.
+stays bare when a bare subscript reaches it, and is quoted otherwise.
+A name containing a backtick or a line break cannot be quoted and is shown
+as it is.
 Error messages show the bare name.
 .PP
 When
