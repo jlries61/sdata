@@ -1,0 +1,12 @@
+| Synthetic C5.0 schema exercising the less common grammar.
+Kind.
+Kind:  alpha,
+       beta,
+       gamma.
+A:     continuous.
+B:     continuous.
+Ratio := A / B.
+Tag:   label.
+When:  timestamp.
+Code:  discrete 4.
+attributes excluded: Tag.

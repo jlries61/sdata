@@ -1,0 +1,14 @@
+Dataset opened: tests/data/c5/classic.data
+Dataset saved: tests/data/c5_roundtrip_out.data
+RUN complete. 3 records and 3 variables processed.
+Dataset opened: tests/data/c5_roundtrip_out.data
+Permanent Variables (Table Columns):
+HEIGHT WEIGHT CLASS$
+Session Variables (SET):
+(none)
+Obs   HEIGHT    WEIGHT  CLASS$
+------------------------------
+  1  1.50000  60.00000  good  
+  2  2.25000  72.50000  bad   
+  3        .  80.00000  good  
+------------------------------

@@ -1,0 +1,11 @@
+Dataset opened: tests/data/c5/prose.data
+Permanent Variables (Table Columns):
+ID SCORE LABEL$
+Session Variables (SET):
+(none)
+Obs       ID    SCORE  LABEL$
+-----------------------------
+  1  1.00000  2.50000  alpha 
+  2  2.00000  3.75000  beta  
+  3  3.00000        .  gamma 
+-----------------------------

@@ -67,7 +67,8 @@ package body SData.Help is
    begin
       Put_Line ("Command: USE [MOCK | ""filename[sheet]""] [/FMT=format] [/NSCAN=n] [/MISSING=list]");
       Put_Line ("     [/TYPES=collist]");
-      Put_Line ("Loads a dataset from CSV, ODF, or OOXML files into the Data Table.");
+      Put_Line ("Loads a dataset from CSV, ODF, OOXML, or C4.5/C5.0 files into the");
+      Put_Line ("Data Table.");
       Put_Line ("USE MOCK generates synthetic test data.");
       Put_Line ("Sheet selection (ODF/OOXML only):");
       Put_Line ("  Append the sheet name in brackets inside the filename string.");
@@ -75,8 +76,9 @@ package body SData.Help is
       Put_Line ("  If omitted or not found, the first sheet is used.");
       Put_Line ("  Example:  USE ""sales.xlsx[Q2]""");
       Put_Line ("Options:");
-      Put_Line ("  /FMT=format  Specifies the file format (CSV, ODF, OOXML).");
+      Put_Line ("  /FMT=format  Specifies the file format (CSV, ODF, OOXML, C5).");
       Put_Line ("               Default is auto-detected from file extension.");
+      Put_Line ("               C45 is an alias of C5.  C5 is accepted on USE only.");
       Put_Line ("  /NSCAN=n     Number of rows to scan for type detection (default: 20).");
       Put_Line ("  /MISSING=""tok[,tok...]""  Literal strings treated as missing, in");
       Put_Line ("               addition to the built-in """" and ""."" (never replaced).");
@@ -89,8 +91,8 @@ package body SData.Help is
       Put_Line ("               triggers the ""non-numeric value"" warning -- it's");
       Put_Line ("               expected, not an anomaly.  A quoted token may itself");
       Put_Line ("               contain a comma, e.g. ""NA,""""a,b"""""".  Applies to");
-      Put_Line ("               CSV, ODF and OOXML alike; ODF/OOXML have no scan window,");
-      Put_Line ("               but row 1 gets the same non-disqualifying treatment.");
+      Put_Line ("               CSV, ODF, OOXML and C5 alike; ODF/OOXML have no scan");
+      Put_Line ("               window, but row 1 gets the same non-disqualifying treatment.");
       Put_Line ("               Also legal per-dataset (in parentheses, like NSCAN=).");
       Put_Line ("  /TYPES=""col[,col...]""  Declare column types explicitly, opting those");
       Put_Line ("               columns out of type detection.  Use when detection");
@@ -142,6 +144,31 @@ package body SData.Help is
       Put_Line ("    USE a(IN=ina), b(IN=inb) -- usable in LET/IF during the RUN that");
       Put_Line ("    follows, auto-dropped afterward; KEEP it explicitly to make it a");
       Put_Line ("    permanent variable instead.");
+      Put_Line ("C4.5/C5.0 files (read-only; SAVE /FMT=C5 is an error):");
+      Put_Line ("  A .names file declares the attributes; a .data, .test or .cases");
+      Put_Line ("  file holds the cases.  Such a file is read as C5 when its .names");
+      Put_Line ("  file exists (x.data -> x.names; .NAMES first for an all-uppercase");
+      Put_Line ("  extension), and as CSV when it does not.  An explicit /FMT= or");
+      Put_Line ("  --infmt always decides: USE ""x.data"" /FMT=CSV reads a CSV even");
+      Put_Line ("  if x.names exists.  With an explicit C5 format (/FMT=C5 or");
+      Put_Line ("  --infmt c5), a bare name gets .DATA.");
+      Put_Line ("  Every attribute becomes a column, ignore attributes included:");
+      Put_Line ("  continuous -> numeric; value lists, discrete N, ignore, date,");
+      Put_Line ("  time, timestamp, label -> character ($ appended).  Computed");
+      Put_Line ("  attributes (:=) are not evaluated and get no column; [ordered]");
+      Put_Line ("  is not used; there is no date type.  A first line naming an");
+      Put_Line ("  attribute marks the target (it must be declared); a first line");
+      Put_Line ("  listing class values adds a final CLASS$ column from the last");
+      Put_Line ("  field of each case.");
+      Put_Line ("  Data: fields split on unescaped commas; no quote processing; one");
+      Put_Line ("  trailing unescaped '.' is dropped.  ?, empty and N/A are missing;");
+      Put_Line ("  NULL and all declared values load as text.  An undeclared value");
+      Put_Line ("  is kept; a case with too few or too many fields is padded or");
+      Put_Line ("  truncated; both warn (capped) citing the line number.");
+      Put_Line ("  Names over 64 characters are cut (a collision gets _2, _3, ...).");
+      Put_Line ("  Discrete columns load as character; use /TYPES= (matching the");
+      Put_Line ("  final names) to make one integer or numeric, e.g. /TYPES=""VISITS%"".");
+      Put_Line ("  /HEADER= and /DLM= are ignored; /NSCAN= is ignored with a note.");
       Put_Line ("Formula cells (ODF/OOXML):");
       Put_Line ("  sdata has no built-in formula evaluator.");
       Put_Line ("  If LibreOffice (soffice) is on PATH, it is invoked to recalculate");
@@ -163,6 +190,8 @@ package body SData.Help is
       Put_Line ("Options:");
       Put_Line ("  /FMT=format  Specifies the output format (CSV, ODF, OOXML).");
       Put_Line ("               Default is auto-detected from file extension.");
+      Put_Line ("               C5 is read-only (USE only): /FMT=C5 is an error, and");
+      Put_Line ("               SAVE ""x.data"" writes CSV.");
       Put_Line ("  /HEADER=val  Whether to write a header row (YES or NO). Default: YES.");
       Put_Line ("  /DECIMALS=N  Round floating-point output to N decimal places");
       Put_Line ("               (N >= 0).  CSV: rounds the stored value and trims");
@@ -848,6 +877,9 @@ package body SData.Help is
       Put_Line ("  -o <file>            : Redirect console output to file");
       Put_Line ("  -u <fmt>             : Default input format (CSV/ODF/OOXML)");
       Put_Line ("  -s <fmt>             : Default output format (CSV/ODF/OOXML)");
+      Put_Line ("  --infmt=<fmt>        : Input format csv|ods|odf|xlsx|ooxml|c5; explicit,");
+      Put_Line ("                         so it beats the .names rule for .data/.test/.cases");
+      Put_Line ("  --outfmt=<fmt>       : Output format csv|ods|odf|xlsx|ooxml (c5 is an error)");
    end Help_OPTIONS;
 
    procedure Help_EXECUTION is

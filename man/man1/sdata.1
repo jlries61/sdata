@@ -1,4 +1,4 @@
-.TH SDATA 1 "2026-12-11" "sdata 0.37.34" "User Commands"
+.TH SDATA 1 "2026-12-28" "sdata 0.38.0" "User Commands"
 .SH NAME
 sdata \- statistical data interpreter for tabular data processing
 .SH SYNOPSIS
@@ -18,7 +18,8 @@ enters an interactive read\-eval\-print loop (REPL).
 When a script file is provided it is executed non\-interactively and the
 interpreter exits when the script completes.
 .PP
-Data can be read from and written to CSV, ODF, and OOXML (Excel) files.
+Data can be read from and written to CSV, ODF, and OOXML (Excel) files,
+and C4.5/C5.0 (See5) datasets can be read (read\-only).
 A built\-in suite of statistical functions covers probability distributions,
 aggregate statistics, and record navigation.
 .SH OPTIONS
@@ -122,12 +123,20 @@ It is incompatible with and disabled by \fB\-\-noshell\fR.
 .BI \-u ", " \-\-infmt " format"
 Override the input dataset format.
 Accepted values:
-.BR CSV ", " ODF ", " OOXML .
+.BR CSV ", " ODF ", " OOXML ", " C5 .
+An explicit input format beats the
+.B .names
+rule for
+.BR .data / .test / .cases
+files (see
+.BR "FILE FORMATS" ).
 .TP
 .BI \-s ", " \-\-outfmt " format"
 Override the output dataset format.
 Accepted values:
 .BR CSV ", " ODF ", " OOXML .
+.B C5
+is read\-only: \fB\-\-outfmt c5\fR is an error (exit status 1).
 .TP
 .B \-\-debug\fR[\fB=\fIN\fR]
 Enables debug mode.
@@ -474,7 +483,16 @@ like any other column.
 .TP
 .BI FMT= format
 Override the input format for this dataset
-.RB ( CSV ", " ODF ", " OOXML ).
+.RB ( CSV ", " ODF ", " OOXML ", " C5 ;
+.B C45
+is an alias of
+.BR C5 ).
+For a
+.BR .data / .test / .cases
+file an explicit format also beats the
+.B .names
+rule (see
+.BR "FILE FORMATS" ).
 .TP
 .BI HEADER= YES|NO
 Whether the first row is a header (default YES).
@@ -555,7 +573,7 @@ file. Applies during the
 scan too, so a declared token never forces a column to character and
 never triggers the non\-numeric\-value warning\ \-\- it is expected, not
 an anomaly. A token may itself contain a comma if quoted CSV\-style,
-e.g.\& \(dqNA,\(dq\(dqa,b\(dq\(dq\(dq. Applies to CSV, ODF and OOXML
+e.g.\& \(dqNA,\(dq\(dqa,b\(dq\(dq\(dq. Applies to CSV, ODF, OOXML and C5
 alike; ODF/OOXML have no
 .B NSCAN
 scan window, but their single row-1 type check gets the same
@@ -635,6 +653,15 @@ internal table.
 .BI FMT= format
 Output format for this target
 .RB ( CSV ", " ODF ", " OOXML ).
+.B C5
+is read\-only: \fBFMT=C5\fR is a parse error here, on
+.BR SAVE 's
+own
+.BR /FMT= ,
+and on
+.BR "TABLES /SAVE=" ;
+.B SAVE \(dqx.data\(dq
+writes CSV.
 .TP
 .BI HEADER= YES|NO
 Whether to write a header row (default YES).
@@ -1957,6 +1984,99 @@ OpenDocument Spreadsheet (ISO/IEC 26300).
 .TP
 .B OOXML / XLSX
 Office Open XML spreadsheet (ECMA\-376 / ISO/IEC 29500).
+.TP
+.B C5 / C45
+Quinlan's C4.5 / C5.0 (See5) format, \fBread\-only\fR (USE only).
+A
+.B .names
+file declares the attributes; a
+.BR .data ", " .test " or " .cases
+file holds one comma\-separated case per line.
+Such a file (extension in any case) is read as C5 when its names file
+exists (the extension replaced by
+.BR .names ;
+for an all\-uppercase extension
+.B .NAMES
+is tried first), and as CSV when it does not.
+An explicit format \(em
+.B /FMT=
+on
+.B USE
+or in a dataset's options, or
+.B \-\-infmt
+\(em always decides:
+.B USE \(dqx.data\(dq /FMT=CSV
+reads a CSV even when
+.B x.names
+exists, and
+.B /FMT=C5
+with no names file is an error naming both candidates.
+With an explicit C5 format
+.RB ( /FMT=C5
+or
+.BR "\-\-infmt c5" ),
+an unquoted name with no extension gets
+.BR .DATA .
+A names file that does not parse is an error giving the file, the line
+and the offending text; nothing is loaded.
+.IP
+Names file:
+.B |
+starts a comment; a backslash makes the next character literal; an
+unescaped \fB.\fR\& followed by white space, a \fB|\fR, or the end of the file
+ends a declaration, which may span lines.
+The first declaration either names the target attribute (which must be
+declared; \fBUSE\fR reports \fBTarget attribute:\fR) or lists the class
+values, in which case the last field of each case becomes a final
+character column
+.BR CLASS$ .
+.B continuous
+attributes become numeric columns.
+Value lists (\fB[ordered]\fR accepted but not used),
+.BR "discrete \fIN\fP" ,
+.BR ignore " (still loaded),"
+.BR date ", " time ", " timestamp " and " label
+become character columns with
+.B $
+appended.
+Computed attributes (\fIname\fR \fB:=\fR \fIexpr\fR) are not evaluated
+and get no column; a note lists them.
+.B "attributes included/excluded"
+is ignored with a warning.
+There is no date type.
+A name over 64 characters is cut with a warning; colliding cut names get
+.BR _2 ", " _3 ", .\|.\|."
+tails.
+.IP
+Data file: fields split on unescaped commas, with no quote processing
+.RB ( \(dq
+is an ordinary character); one trailing unescaped \fB.\fR\& is dropped;
+.B |
+comments and blank lines are skipped.
+.BR ? ,
+an empty field and
+.B N/A
+are missing;
+.B NULL
+and every declared value are text.
+An undeclared value is kept, and a case with too few or too many fields is
+padded or truncated; each gives a capped warning citing the line number.
+Discrete columns are character; use
+.B /TYPES=
+(which matches the final column names) to make one integer or numeric,
+e.g.\&
+.BR /TYPES=\(dqVISITS%\(dq .
+.BR /SKIP= ", " /MAXROWS= " count cases;"
+.B /CHARSET=
+applies to both files;
+.BR /HEADER= " and " /DLM=
+are ignored, and
+.B /NSCAN=
+is ignored with a note.
+.IP
+Both files: a line ends at LF, CRLF or a lone CR.
+Each file is read whole into memory; one of 2\ GiB or more is refused
+before it is read (\fItoo large for the C5 reader (2 GiB limit)\fR).
 .PP
 SAVE to either spreadsheet format fails, writing nothing, if the table has
 more than 16384 columns or more than 1048575 data rows (the sheet grid of
@@ -1967,7 +2087,9 @@ feed and carriage return), which XML cannot represent, has them removed when
 saved to either spreadsheet format; one warning per file gives the count.
 .PP
 File format is auto\-detected from the file extension when not specified
-explicitly.
+explicitly
+.RB ( .data ", " .test ", " .cases
+by the names\-file rule above).
 Script files conventionally use the extension
 .BR .CMD .
 .SS Column types

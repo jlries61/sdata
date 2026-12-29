@@ -1,0 +1,6 @@
+Warning: String truncated to  256 characters.
+Target attribute: OUT$
+Dataset opened: tests/data/c5_gen/long_line.data
+yes 256.00000
+no 5.00000
+RUN complete. 2 records and 3 variables processed.

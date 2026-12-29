@@ -1,0 +1,13 @@
+Note: "tests/data/c5/grammar.names": computed attribute(s) not evaluated, no column created: Ratio
+Warning: "tests/data/c5/grammar.names": "attributes included/excluded" ignored -- all attributes are loaded
+Target attribute: KIND$
+Dataset opened: tests/data/c5/grammar.data
+Permanent Variables (Table Columns):
+KIND$ A B TAG$ WHEN$ CODE$
+Session Variables (SET):
+(none)
+Obs  KIND$        A        B  TAG$    WHEN$                CODE$
+----------------------------------------------------------------
+  1  alpha  1.00000  2.00000  first   2000-01-01 10:00:00  X1   
+  2  gamma  3.00000  4.00000  second  2000-06-30 23:15:00  Q9   
+----------------------------------------------------------------

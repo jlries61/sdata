@@ -1,0 +1,5 @@
+| Synthetic C4.5 schema: classic form, with an attribute already named Class.
+good, bad.
+
+Class: x, y.
+Height: continuous.

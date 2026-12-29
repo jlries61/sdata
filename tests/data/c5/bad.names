@@ -1,0 +1,4 @@
+| Synthetic schema for the warning paths.
+Color.
+Color: red, green, blue.
+Score: continuous.
