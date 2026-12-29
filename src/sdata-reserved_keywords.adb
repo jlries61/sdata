@@ -2,6 +2,8 @@
 --  License: GNU General Public License v3 or later
 --  See LICENSE or <https://www.gnu.org/licenses/gpl-3.0.html>
 
+with Ada.Characters.Handling; use Ada.Characters.Handling;
+
 package body SData.Reserved_Keywords is
 
    function Set return SData_Core.Commands.Reserved_Keyword_Sets.Set is
@@ -87,5 +89,70 @@ package body SData.Reserved_Keywords is
       S.Insert ("XOR");
       return S;
    end Set;
+
+   --  Built once, at elaboration, rather than per Display_Name call.
+   Keywords : constant SData_Core.Commands.Reserved_Keyword_Sets.Set := Set;
+
+   function Display_Name (Name : String) return String is
+      function Is_ASCII_Letter (C : Character) return Boolean is
+        (C in 'A' .. 'Z' | 'a' .. 'z');
+
+      --  S is a bare identifier as the lexer reads one.
+      function Is_Ident (S : String) return Boolean is
+      begin
+         if S'Length = 0
+           or else not (Is_ASCII_Letter (S (S'First))
+                        or else S (S'First) = '_')
+         then
+            return False;
+         end if;
+         for C of S loop
+            if not (Is_ASCII_Letter (C)
+                    or else C in '0' .. '9' | '_' | '$' | '%' | '.')
+            then
+               return False;
+            end if;
+         end loop;
+         return not Keywords.Contains (To_Upper (S));
+      end Is_Ident;
+
+      --  Name is typeable bare: an identifier, or an array element column
+      --  base(n) -- which a script writes as a subscript (ADR-041).
+      function Is_Bare return Boolean is
+         Open : Natural := 0;
+      begin
+         if Is_Ident (Name) then
+            return True;
+         end if;
+         if Name'Length < 4 or else Name (Name'Last) /= ')' then
+            return False;
+         end if;
+         for I in Name'Range loop
+            if Name (I) = '(' then
+               Open := I;
+               exit;
+            end if;
+         end loop;
+         if Open = 0 or else Open + 1 > Name'Last - 1 then
+            return False;
+         end if;
+         for I in Open + 1 .. Name'Last - 1 loop
+            if Name (I) not in '0' .. '9' then
+               return False;
+            end if;
+         end loop;
+         return Is_Ident (Name (Name'First .. Open - 1));
+      end Is_Bare;
+   begin
+      if Is_Bare then
+         return Name;
+      end if;
+      for C of Name loop
+         if C = '`' or else C = ASCII.LF or else C = ASCII.CR then
+            return Name;
+         end if;
+      end loop;
+      return "`" & Name & "`";
+   end Display_Name;
 
 end SData.Reserved_Keywords;

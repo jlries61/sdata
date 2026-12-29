@@ -523,6 +523,9 @@ package body SData.Help is
    begin
       Put_Line ("Command: NAMES");
       Put_Line ("Lists currently defined permanent and temporary variables.");
+      Put_Line ("A name that could not be typed bare (spaces or other punctuation,");
+      Put_Line ("a leading digit, a reserved keyword) is shown in backticks, e.g.");
+      Put_Line ("`REGISTRATION GENDER$`, so the list can be pasted back as input.");
       Put_Line ("Execution: Immediate -- takes effect at once.");
    end Help_NAMES;
 

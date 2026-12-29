@@ -2,7 +2,7 @@ Target attribute: OUTCOME$
 Dataset opened: tests/data/c5/basic.data
 Dataset opened: tests/data/c5/extra.csv
 Permanent Variables (Table Columns):
-OUTCOME$ AGE PLAN TYPE$ SIZE$ CITY$ SIGNUP DATE$ SIGNUP TIME$ AGENT$ REGION$
+OUTCOME$ AGE `PLAN TYPE$` SIZE$ CITY$ `SIGNUP DATE$` `SIGNUP TIME$` AGENT$ REGION$
 Session Variables (SET):
 (none)
 Obs  OUTCOME$       AGE  PLAN TYPE$    SIZE$   CITY$         SIGNUP DATE$  SIGNUP TIME$  AGENT$                    REGION$

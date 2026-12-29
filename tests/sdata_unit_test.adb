@@ -15,6 +15,7 @@ with SData_Core.Evaluator;       use SData_Core.Evaluator;
 with SData_Core.Variables;       use SData_Core.Variables;
 with SData.Transient_Table;
 with SData.Merge;
+with SData.Reserved_Keywords;
 
 procedure SData_Unit_Test is
    Passed : Natural := 0;
@@ -2934,6 +2935,41 @@ begin
       end;
       Check ("CV-06 string->integer raises Conversion_Error", Raised, True);
       if Sink.Kind = Val_Missing then null; end if;  --  reference Sink
+   end;
+
+   ---------------------------------------------------------------------------
+   --  ── SData.Reserved_Keywords.Display_Name (NAMES backticks, ADR-086) ─────
+   ---------------------------------------------------------------------------
+
+   declare
+      function D (Name : String) return String
+        renames SData.Reserved_Keywords.Display_Name;
+   begin
+      Check ("NQ-01 plain name stays bare", D ("AGE"), "AGE");
+      Check ("NQ-02 suffixes and _ . stay bare",
+             D ("_N.X$"), "_N.X$");
+      Check ("NQ-03 integer suffix stays bare", D ("COUNT%"), "COUNT%");
+      Check ("NQ-04 embedded space is quoted",
+             D ("REGISTRATION GENDER$"), "`REGISTRATION GENDER$`");
+      Check ("NQ-05 slash is quoted",
+             D ("MAIN/HOME TEMPLATE VIEWS"), "`MAIN/HOME TEMPLATE VIEWS`");
+      Check ("NQ-06 leading digit is quoted", D ("1ST"), "`1ST`");
+      Check ("NQ-07 keyword is quoted", D ("BY"), "`BY`");
+      Check ("NQ-08 keyword match ignores case", D ("as"), "`as`");
+      Check ("NQ-09 non-ASCII letter is quoted",
+             D ("CAF" & Character'Val (16#C9#)),
+             "`CAF" & Character'Val (16#C9#) & "`");
+      Check ("NQ-10 a backtick cannot be quoted: printed bare",
+             D ("A`B C"), "A`B C");
+      Check ("NQ-11 function names are not keywords", D ("SQRT"), "SQRT");
+      Check ("NQ-12 array element column stays bare", D ("A(1)"), "A(1)");
+      Check ("NQ-13 multi-digit subscript stays bare",
+             D ("SCORE%(12)"), "SCORE%(12)");
+      Check ("NQ-14 non-integer subscript is quoted",
+             D ("A(B)"), "`A(B)`");
+      Check ("NQ-15 empty subscript is quoted", D ("A()"), "`A()`");
+      Check ("NQ-16 subscript on a bad base is quoted",
+             D ("A B(1)"), "`A B(1)`");
    end;
 
    ---------------------------------------------------------------------------

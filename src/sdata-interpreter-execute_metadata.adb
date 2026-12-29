@@ -235,7 +235,7 @@ begin
             if N_Cols > 0 then
                for I in 1 .. N_Cols loop
                   if I > 1 then Put (" "); end if;
-                  Put (Column_Name (I));
+                  Put (SData.Reserved_Keywords.Display_Name (Column_Name (I)));
                end loop;
                New_Line;
             else Put_Line ("(none)"); end if;
@@ -243,7 +243,7 @@ begin
             if S_Names /= null and then S_Names'Length > 0 then
                for I in S_Names'Range loop
                   if I > S_Names'First then Put (" "); end if;
-                  Put (S_Names (I).all);
+                  Put (SData.Reserved_Keywords.Display_Name (S_Names (I).all));
                end loop;
                New_Line;
             else Put_Line ("(none)"); end if;

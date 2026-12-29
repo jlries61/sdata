@@ -127,6 +127,8 @@ a real usability gap.
   case-insensitively upper-cased.
 - Change `NAMES` / error-message display: still print the bare name without
   backticks. Quoting is an input notation, not part of the name.
+  *(Superseded for NAMES on 2026-12-29 by ADR-086: NAMES now shows a name in
+  backticks when it could not be typed bare. Error messages are unchanged.)*
 - Add quoted identifiers to anywhere a *string literal* is expected — only
   where an identifier is expected.
 

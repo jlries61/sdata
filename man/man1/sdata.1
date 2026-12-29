@@ -243,8 +243,13 @@ Empty backticks
 .RB ( `` )
 and unterminated or multi\-line backtick strings are lexical errors.
 .B NAMES
-output and error messages show the bare name without backticks;
-the backtick form is an input notation only.
+shows a name in backticks when it could not be typed bare (it contains a
+space or other punctuation, starts with a digit, or is a reserved keyword),
+so its listing can be pasted back into a script; an array element column
+.I base(n)
+stays bare.
+A name containing a backtick cannot be quoted and is shown as it is.
+Error messages show the bare name.
 .PP
 When
 .B USE
@@ -1225,6 +1230,8 @@ See also
 .TP
 .B NAMES
 List all permanent and temporary variables currently defined.
+A name that could not be typed bare is shown in backticks, e.g.
+.BR "`REGISTRATION GENDER$`" .
 .TP
 .B LIST
 Display the numbered contents of the program buffer (the deferred statements
