@@ -633,8 +633,8 @@ CLI flags (set at startup, not runtime):
   -p <pager>           : External pager for interactive output
   -q                   : Quiet mode (suppress console output)
   -o <file>            : Redirect console output to file
-  -u <fmt>             : Default input format (CSV/ODF/OOXML)
-  -s <fmt>             : Default output format (CSV/ODF/OOXML)
+  -u <file>            : Open <file> as the input dataset (like USE)
+  -s <file>            : Register <file> as the output dataset (like SAVE)
   --infmt=<fmt>        : Input format csv|ods|odf|xlsx|ooxml|c5; explicit,
                          so it beats the .names rule for .data/.test/.cases
   --outfmt=<fmt>       : Output format csv|ods|odf|xlsx|ooxml (c5 is an error)

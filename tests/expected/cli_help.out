@@ -14,8 +14,10 @@ Options:
   -k, --continue-on-error  Continue executing after a statement error
   --ignore-math-errors     Math domain errors return MISSING instead of halting
   --progress               Report record-count progress on stderr for long USE/RUN/SORT runs
-  -u, --infmt              Input dataset and format
-  -s, --outfmt             Output dataset and format
+  -u <file>                Input dataset (same as USE)
+  --infmt <fmt>            Input format: csv, ods/odf, xlsx/ooxml or c5
+  -s <file>                Output dataset (same as SAVE)
+  --outfmt <fmt>           Output format: csv, ods/odf or xlsx/ooxml
   -o <file>                Console output file
   -q                       Suppress console output (Quiet Mode)
   -p <pager>               External pager command for interactive output

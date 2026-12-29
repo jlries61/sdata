@@ -120,8 +120,20 @@ This option is only relevant to interactive sessions and is ignored in
 batch mode.
 It is incompatible with and disabled by \fB\-\-noshell\fR.
 .TP
-.BI \-u ", " \-\-infmt " format"
-Override the input dataset format.
+.BI \-u " file"
+Open
+.I file
+as the input dataset, as a
+.B USE
+statement does.
+.TP
+.BR \-\-infmt " \fIformat\fR, " \-\-infmt= \fIformat\fR
+Set the input dataset format, used by the
+.B \-u
+dataset and by any
+.B USE
+without
+.BR /FMT= .
 Accepted values:
 .BR CSV ", " ODF ", " OOXML ", " C5 .
 An explicit input format beats the
@@ -131,8 +143,20 @@ rule for
 files (see
 .BR "FILE FORMATS" ).
 .TP
-.BI \-s ", " \-\-outfmt " format"
-Override the output dataset format.
+.BI \-s " file"
+Register
+.I file
+as the output dataset, as a
+.B SAVE
+statement does.
+.TP
+.BR \-\-outfmt " \fIformat\fR, " \-\-outfmt= \fIformat\fR
+Set the output dataset format, used by the
+.B \-s
+dataset and by any
+.B SAVE
+without
+.BR /FMT= .
 Accepted values:
 .BR CSV ", " ODF ", " OOXML .
 .B C5
