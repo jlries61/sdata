@@ -573,7 +573,7 @@ file. Applies during the
 scan too, so a declared token never forces a column to character and
 never triggers the non\-numeric\-value warning\ \-\- it is expected, not
 an anomaly. A token may itself contain a comma if quoted CSV\-style,
-e.g.\& \(dqNA,\(dq\(dqa,b\(dq\(dq\(dq. Applies to CSV, ODF and OOXML
+e.g.\& \(dqNA,\(dq\(dqa,b\(dq\(dq\(dq. Applies to CSV, ODF, OOXML and C5
 alike; ODF/OOXML have no
 .B NSCAN
 scan window, but their single row-1 type check gets the same
@@ -2023,8 +2023,8 @@ and the offending text; nothing is loaded.
 Names file:
 .B |
 starts a comment; a backslash makes the next character literal; an
-unescaped \fB.\fR\& followed by white space ends a declaration, which may
-span lines.
+unescaped \fB.\fR\& followed by white space, a \fB|\fR, or the end of the file
+ends a declaration, which may span lines.
 The first declaration either names the target attribute (which must be
 declared; \fBUSE\fR reports \fBTarget attribute:\fR) or lists the class
 values, in which case the last field of each case becomes a final
@@ -2073,6 +2073,10 @@ applies to both files;
 are ignored, and
 .B /NSCAN=
 is ignored with a note.
+.IP
+Both files: a line ends at LF, CRLF or a lone CR.
+Each file is read whole into memory; one of 2\ GiB or more is refused
+before it is read (\fItoo large for the C5 reader (2 GiB limit)\fR).
 .PP
 SAVE to either spreadsheet format fails, writing nothing, if the table has
 more than 16384 columns or more than 1048575 data rows (the sheet grid of

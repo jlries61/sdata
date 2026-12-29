@@ -154,6 +154,19 @@ check: build
 	 { printf 'C1'; i=2; while [ $$i -le 20000 ]; do printf ',C%d' "$$i"; i=$$((i+1)); done; printf '\n'; \
 	   printf '1'; i=2; while [ $$i -le 20000 ]; do printf ',%d' "$$i"; i=$$((i+1)); done; printf '\n'; \
 	 } > tests/data/wide_column_load_gen/wide_column_load.csv
+	@#  C5 reader fixtures (2026-12-29 final review) -- gitignored, generated at
+	@#  test time. A 12 MB data line (c5_long_line.cmd), longer than an 8 MB
+	@#  stack, which the line splitter's old stack buffer overflowed; and a
+	@#  sparse 2 GiB data file (c5_too_large.cmd) for the reader's size check,
+	@#  which refuses it before reading a byte. dd's seek makes the sparse file
+	@#  portably (no data blocks written); it is removed after the run.
+	@mkdir -p tests/data/c5_gen; \
+	 printf 'Out.\nOut: yes, no.\nText: ignore.\n' > tests/data/c5_gen/long_line.names; \
+	 { printf 'yes,'; head -c 12000000 /dev/zero | tr '\000' 'x'; printf '\nno,short\n'; } \
+	   > tests/data/c5_gen/long_line.data; \
+	 printf 'Out.\nOut: yes, no.\n' > tests/data/c5_gen/too_large.names; \
+	 rm -f tests/data/c5_gen/too_large.data; \
+	 dd if=/dev/null of=tests/data/c5_gen/too_large.data bs=1 count=0 seek=2147483648 2>/dev/null
 	@#  An optional tests/<name>.timeout file (seconds, default 10) overrides the
 	@#  per-test timeout for tests that are legitimately heavy (the 1M-row grid-limit
 	@#  tests run 7-9s) without loosening the 10s boundary the perf tests rely on.
@@ -211,6 +224,7 @@ check: build
 			fi; \
 		fi; \
 	done; \
+	rm -f tests/data/c5_gen/too_large.data; \
 	echo ""; \
 	if [ $$failures -gt 0 ]; then \
 		echo "$$failures/$$total tests FAILED:"; \
