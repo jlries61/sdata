@@ -1,0 +1,35 @@
+Warning: "tests/data/c5/bad.data", case 2, column "Color$": value "mauve" is not declared in the names file -- kept
+Warning: "tests/data/c5/bad.data", case 3, column "Color$": value "teal" is not declared in the names file -- kept
+Warning: "tests/data/c5/bad.data", case 4, column "Color$": value "ochre" is not declared in the names file -- kept
+Warning: "tests/data/c5/bad.data", case 5, column "Color$": value "cyan" is not declared in the names file -- kept
+Warning: "tests/data/c5/bad.data", case 6, column "Color$": value "amber" is not declared in the names file -- kept
+Warning: "tests/data/c5/bad.data", case 7, column "Color$": value "lilac" is not declared in the names file -- kept
+Warning: "tests/data/c5/bad.data", case 8, column "Color$": value "olive" is not declared in the names file -- kept
+Warning: "tests/data/c5/bad.data", case 9, column "Color$": value "coral" is not declared in the names file -- kept
+Warning: "tests/data/c5/bad.data", case 10, column "Color$": value "ivory" is not declared in the names file -- kept
+Warning: "tests/data/c5/bad.data", case 11, column "Color$": value "jade" is not declared in the names file -- kept
+Warning: "tests/data/c5/bad.data", case 14, column "Score": non-numeric value "abc" in numeric column -- stored as missing
+Warning: "tests/data/c5/bad.data", case 15: 1 of 2 expected fields -- missing columns set to missing
+Warning: "tests/data/c5/bad.data", case 16: 3 fields, expected 2 -- extra fields ignored
+Warning: "tests/data/c5/bad.data": 12 undeclared value(s) in total
+Target attribute: COLOR$
+Dataset opened: tests/data/c5/bad.data
+Obs  COLOR$    SCORE
+--------------------
+  1  red     1.00000
+  2  mauve   2.00000
+  3  teal    2.00000
+  4  ochre   2.00000
+  5  cyan    2.00000
+  6  amber   2.00000
+  7  lilac   2.00000
+  8  olive   2.00000
+  9  coral   2.00000
+ 10  ivory   2.00000
+ 11  jade    2.00000
+ 12  plum    2.00000
+ 13  rust    2.00000
+ 14  green         .
+ 15  blue          .
+ 16  red     3.00000
+--------------------

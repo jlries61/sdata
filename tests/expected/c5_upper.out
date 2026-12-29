@@ -1,0 +1,11 @@
+Target attribute: GRADE$
+Dataset opened: tests/data/c5/upper.DATA
+Permanent Variables (Table Columns):
+GRADE$ MARK
+Session Variables (SET):
+(none)
+Obs  GRADE$      MARK
+---------------------
+  1  pass    71.00000
+  2  fail    38.00000
+---------------------
