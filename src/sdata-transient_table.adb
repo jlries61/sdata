@@ -376,43 +376,54 @@ package body SData.Transient_Table is
       end loop;
 
       --  Apply: simultaneous rename evaluated against original names.
-      for I in 1 .. Natural (T.Cols.Length) loop
-         declare
-            Col_Up : constant String :=
-              To_Upper (To_String (T.Cols (I).Name));
-         begin
-            for P of Pairs loop
-               if To_Upper (To_String (P.Old_Name)) = Col_Up then
-                  declare
-                     Entry_Val : Col_Entry := T.Cols (I);
-                     New_Typ   : constant SData_Core.Table.Column_Type :=
-                       Type_From_Name (To_String (P.New_Name));
-                     use type SData_Core.Table.Column_Type;
-                  begin
-                     if New_Typ /= Entry_Val.Typ then
-                        --  Convert every value in this column to the new kind.
-                        declare
-                           CV       : Value_Vectors.Vector := T.Data (I);
-                           New_Kind : constant SData_Core.Values.Value_Kind :=
-                             Kind_Of (New_Typ);
-                        begin
-                           for R in 1 .. Natural (CV.Length) loop
-                              CV.Replace_Element
-                                (R, SData_Core.Values.Convert_Value
-                                      (CV.Element (R), New_Kind));
-                           end loop;
-                           T.Data.Replace_Element (I, CV);
-                        end;
-                        Entry_Val.Typ := New_Typ;
-                     end if;
-                     Entry_Val.Name := P.New_Name;
-                     T.Cols.Replace_Element (I, Entry_Val);
-                  end;
-                  exit;
-               end if;
-            end loop;
-         end;
-      end loop;
+      --  Converting a value can still raise part-way (e.g. a float too
+      --  large for an integer on X -> X%); rebuild the index before
+      --  re-raising so it matches whatever was already renamed.
+      begin
+         for I in 1 .. Natural (T.Cols.Length) loop
+            declare
+               Col_Up : constant String :=
+                 To_Upper (To_String (T.Cols (I).Name));
+            begin
+               for P of Pairs loop
+                  if To_Upper (To_String (P.Old_Name)) = Col_Up then
+                     declare
+                        Entry_Val : Col_Entry := T.Cols (I);
+                        New_Typ   : constant SData_Core.Table.Column_Type :=
+                          Type_From_Name (To_String (P.New_Name));
+                        use type SData_Core.Table.Column_Type;
+                     begin
+                        if New_Typ /= Entry_Val.Typ then
+                           --  Convert every value in this column to the new
+                           --  kind.
+                           declare
+                              CV       : Value_Vectors.Vector := T.Data (I);
+                              New_Kind :
+                                constant SData_Core.Values.Value_Kind :=
+                                  Kind_Of (New_Typ);
+                           begin
+                              for R in 1 .. Natural (CV.Length) loop
+                                 CV.Replace_Element
+                                   (R, SData_Core.Values.Convert_Value
+                                         (CV.Element (R), New_Kind));
+                              end loop;
+                              T.Data.Replace_Element (I, CV);
+                           end;
+                           Entry_Val.Typ := New_Typ;
+                        end if;
+                        Entry_Val.Name := P.New_Name;
+                        T.Cols.Replace_Element (I, Entry_Val);
+                     end;
+                     exit;
+                  end if;
+               end loop;
+            end;
+         end loop;
+      exception
+         when others =>
+            Rebuild_Index (T);
+            raise;
+      end;
       Rebuild_Index (T);
    end Apply_Rename;
 

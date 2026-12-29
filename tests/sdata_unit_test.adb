@@ -1286,6 +1286,33 @@ begin
          TT.Set_Value (1, "c", (Kind => Val_Numeric, Num_Val => 99.0));
          Check ("TT-35d Rename: write via new name", Num (TT, "C"), 99);
       end;
+
+      --  TT-36: a rename that fails part-way (B's value is too large for an
+      --  integer, so B -> B% raises after A -> C is already applied) must
+      --  still leave the index matching the columns.
+      declare
+         TT     : SData.Transient_Table.Table;
+         Pairs  : SData.Transient_Table.Rename_Map_Vectors.Vector;
+         Raised : Boolean := False;
+      begin
+         Fill (TT, "AB");
+         TT.Set_Value (1, "B", (Kind => Val_Numeric, Num_Val => 1.0E300));
+         Pairs.Append ((Old_Name => To_Unbounded_String ("A"),
+                        New_Name => To_Unbounded_String ("C")));
+         Pairs.Append ((Old_Name => To_Unbounded_String ("B"),
+                        New_Name => To_Unbounded_String ("B%")));
+         begin
+            SData.Transient_Table.Apply_Rename (TT, Pairs);
+         exception
+            when Constraint_Error =>
+               Raised := True;
+         end;
+         Check ("TT-36 Rename of 1E300 to integer raises", Raised, True);
+         Check ("TT-36b Index follows the applied part: C at 1",
+                TT.Column_Index ("C"), 1);
+         Check ("TT-36c Index follows the applied part: A gone",
+                TT.Column_Index ("A"), 0);
+      end;
    end;
 
    ---------------------------------------------------------------------------

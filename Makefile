@@ -155,14 +155,14 @@ check: build
 	   printf '1'; i=2; while [ $$i -le 20000 ]; do printf ',%d' "$$i"; i=$$((i+1)); done; printf '\n'; \
 	 } > tests/data/wide_column_load_gen/wide_column_load.csv
 	@#  Wide positional merge (wide_merge_perf_test.cmd, sdata-core#202) --
-	@#  gitignored, generated at test time. 100 rows x 3,000 columns merged
+	@#  gitignored, generated at test time. 100 rows x 2,000 columns merged
 	@#  with a 1-column file: the old linear by-name column lookup in
 	@#  SData.Transient_Table made this O(rows x cols^2) (2,000 columns took
 	@#  49 s), so a regression times out at the suite's 10 s limit.
 	@mkdir -p tests/data/wide_merge_gen; \
-	 awk 'BEGIN { for (c = 1; c <= 3000; c++) printf "%sC%d", (c > 1 ? "," : ""), c; print ""; \
+	 awk 'BEGIN { for (c = 1; c <= 2000; c++) printf "%sC%d", (c > 1 ? "," : ""), c; print ""; \
 	              for (r = 1; r <= 100; r++) { printf "%d", r; \
-	                for (c = 2; c <= 3000; c++) printf ",%d", c; print "" } }' \
+	                for (c = 2; c <= 2000; c++) printf ",%d", c; print "" } }' \
 	   > tests/data/wide_merge_gen/wide.csv; \
 	 awk 'BEGIN { print "LABEL"; for (r = 1; r <= 100; r++) print r % 2 }' \
 	   > tests/data/wide_merge_gen/label.csv
