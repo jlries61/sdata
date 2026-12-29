@@ -1202,6 +1202,92 @@ begin
              Raised, True);
    end;
 
+   --  TT-32..TT-35: the by-name column index (sdata-core#202) must stay in
+   --  step with the columns through Keep, Drop and Rename -- values must
+   --  follow the right column, not just the names exist.
+   declare
+      --  One row; column I holds the value I * 10.
+      procedure Fill (TT : in out SData.Transient_Table.Table;
+                      Names : String) is
+      begin
+         for I in Names'Range loop
+            TT.Add_Column (Names (I .. I), SData_Core.Table.Col_Numeric);
+         end loop;
+         TT.Add_Row;
+         for I in Names'Range loop
+            TT.Set_Value
+              (1, Names (I .. I),
+               (Kind => Val_Numeric,
+                Num_Val => Real (10 * (I - Names'First + 1))));
+         end loop;
+      end Fill;
+
+      function Num (TT : SData.Transient_Table.Table; Col : String)
+        return Integer is (Integer (TT.Get_Value (1, Col).Num_Val));
+   begin
+      --  TT-32: Column_Index is case-insensitive; 0 when absent.
+      declare
+         TT : SData.Transient_Table.Table;
+      begin
+         TT.Add_Column ("Alpha", SData_Core.Table.Col_Numeric);
+         TT.Add_Column ("Beta", SData_Core.Table.Col_Numeric);
+         Check ("TT-32 Column_Index BETA = 2", TT.Column_Index ("BETA"), 2);
+         Check ("TT-32b Column_Index beta = 2", TT.Column_Index ("beta"), 2);
+         Check ("TT-32c Column_Index absent = 0",
+                TT.Column_Index ("Gamma"), 0);
+      end;
+
+      --  TT-33: dropping two columns in one call -- positions shift after
+      --  the first delete, so the second lookup must see fresh positions.
+      declare
+         TT    : SData.Transient_Table.Table;
+         Names : SData.Transient_Table.Name_Vectors.Vector;
+      begin
+         Fill (TT, "ABCD");
+         Names.Append (To_Unbounded_String ("A"));
+         Names.Append (To_Unbounded_String ("C"));
+         SData.Transient_Table.Apply_Drop (TT, Names);
+         Check ("TT-33 Drop A,C leaves 2 columns", TT.Column_Count, 2);
+         Check ("TT-33b Drop: B at 1", TT.Column_Index ("B"), 1);
+         Check ("TT-33c Drop: D at 2", TT.Column_Index ("D"), 2);
+         Check ("TT-33d Drop: C gone", TT.Column_Index ("C"), 0);
+         Check ("TT-33e Drop: B value", Num (TT, "B"), 20);
+         Check ("TT-33f Drop: D value", Num (TT, "D"), 40);
+      end;
+
+      --  TT-34: Apply_Keep re-indexes the survivors.
+      declare
+         TT    : SData.Transient_Table.Table;
+         Names : SData.Transient_Table.Name_Vectors.Vector;
+      begin
+         Fill (TT, "ABC");
+         Names.Append (To_Unbounded_String ("c"));
+         SData.Transient_Table.Apply_Keep (TT, Names);
+         Check ("TT-34 Keep: C at 1", TT.Column_Index ("C"), 1);
+         Check ("TT-34b Keep: A gone", TT.Column_Index ("A"), 0);
+         Check ("TT-34c Keep: C value", Num (TT, "C"), 30);
+      end;
+
+      --  TT-35: a chained rename (A->B, B->C) moves names, not values.
+      declare
+         TT    : SData.Transient_Table.Table;
+         Pairs : SData.Transient_Table.Rename_Map_Vectors.Vector;
+      begin
+         Fill (TT, "AB");
+         Pairs.Append ((Old_Name => To_Unbounded_String ("A"),
+                        New_Name => To_Unbounded_String ("B")));
+         Pairs.Append ((Old_Name => To_Unbounded_String ("B"),
+                        New_Name => To_Unbounded_String ("C")));
+         SData.Transient_Table.Apply_Rename (TT, Pairs);
+         Check ("TT-35 Rename: A gone", TT.Column_Index ("A"), 0);
+         Check ("TT-35b Rename: old A's value under B", Num (TT, "B"), 10);
+         Check ("TT-35c Rename: old B's value under C", Num (TT, "C"), 20);
+         --  The renamed column still accepts writes under its new name.
+         TT.Set_Value (1, "c", (Kind => Val_Numeric, Num_Val => 99.0));
+         Check ("TT-35d Rename: write via new name", Num (TT, "C"), 99);
+      end;
+   end;
+
    ---------------------------------------------------------------------------
    --  ── SData.Merge: Combine_Positional ──────────────────────────────────────
    ---------------------------------------------------------------------------

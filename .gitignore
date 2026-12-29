@@ -109,6 +109,7 @@ debian/debhelper-build-stamp
 tests/data/submit_depth_gen/
 tests/data/dupcol_wide_gen/
 tests/data/wide_column_load_gen/
+tests/data/wide_merge_gen/
 tests/data/c5_gen/
 
 # gnatmetric complexity gate

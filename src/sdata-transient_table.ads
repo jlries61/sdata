@@ -7,7 +7,9 @@
 --  SData_Core.Table (which is a singleton). Operations on a transient
 --  table do not touch the global SData_Core.Table state.
 
+with Ada.Containers.Indefinite_Hashed_Maps;
 with Ada.Containers.Vectors;
+with Ada.Strings.Hash;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with SData_Core.Table;
 with SData_Core.Values;
@@ -25,6 +27,9 @@ package SData.Transient_Table is
       Col_Type : SData_Core.Table.Column_Type);
 
    function Has_Column (T : Table; Name : String) return Boolean;
+   --  1-based position of the column named Name (case-insensitive), or 0
+   --  if there is none.  O(1).
+   function Column_Index (T : Table; Name : String) return Natural;
    function Column_Count (T : Table) return Natural;
    function Column_Name (T : Table; I : Positive) return String;
    function Get_Column_Type
@@ -126,9 +131,20 @@ private
       Element_Type => Value_Vectors.Vector,
       "="          => Value_Vectors."=");
 
+   --  Upper-cased column name -> 1-based column index.  Every by-name
+   --  lookup goes through this map; a linear scan of Cols per cell made
+   --  a wide merge O(rows x cols^2) (sdata-core#202).  Add_Column inserts;
+   --  Apply_Keep / Apply_Drop / Apply_Rename rebuild it.
+   package Name_Index_Maps is new Ada.Containers.Indefinite_Hashed_Maps
+     (Key_Type        => String,
+      Element_Type    => Positive,
+      Hash            => Ada.Strings.Hash,
+      Equivalent_Keys => "=");
+
    type Table is tagged record
       Cols   : Col_Vectors.Vector;
       Data   : Column_Data_Vectors.Vector;
+      Index  : Name_Index_Maps.Map;
       N_Rows : Natural := 0;
    end record;
 
