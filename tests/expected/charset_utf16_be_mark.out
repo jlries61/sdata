@@ -1,0 +1,16 @@
+Dataset opened: tests/data/utf16be_bom.csv
+Obs  NAME$      VAL
+-------------------
+  1  Café  1.00000
+  2  X      2.00000
+-------------------
+Dataset opened: tests/data/charset_utf16le.csv
+Permanent Variables (Table Columns):
+NAME$ SCORE
+Session Variables (SET):
+(none)
+Dataset opened: tests/data/utf16le_nobom.csv
+Permanent Variables (Table Columns):
+A B
+Session Variables (SET):
+(none)
