@@ -166,6 +166,19 @@ check: build
 	   > tests/data/wide_merge_gen/wide.csv; \
 	 awk 'BEGIN { print "LABEL"; for (r = 1; r <= 100; r++) print r % 2 }' \
 	   > tests/data/wide_merge_gen/label.csv
+	@#  TABLES on a spilled table (tables_spill_perf.cmd) -- gitignored,
+	@#  generated at test time: 10,000 rows x 41 columns, read with a small
+	@#  MAXINTAB so it spills. Each TABLES pass used to re-read the whole
+	@#  spilled table through segment loads (over 20 s); gathered columns take
+	@#  a few seconds, so with tables_spill_perf.timeout's 15 s a regression
+	@#  times out.
+	@mkdir -p tests/data/tables_spill_gen; \
+	 awk 'BEGIN { printf "ID"; for (c = 1; c <= 39; c++) printf ",V%d$$", c; print ",G"; \
+	              for (r = 1; r <= 10000; r++) { printf "%d", r; \
+	                for (c = 1; c <= 39; c++) { k = (r * (c + 3) + int(r / 7)) % (c + 2); \
+	                  printf ",%s", (k == 0 ? "" : "L" k) } \
+	                print "," int((r - 1) / 2500) } }' \
+	   > tests/data/tables_spill_gen/s.csv
 	@#  C5 reader fixtures (2026-12-29 final review) -- gitignored, generated at
 	@#  test time. A 12 MB data line (c5_long_line.cmd), longer than an 8 MB
 	@#  stack, which the line splitter's old stack buffer overflowed; and a
