@@ -1,3 +1,9 @@
+sdata (0.38.0-1) unstable; urgency=medium
+
+  * C4.5/C5.0 input format (USE reads .names + .data/.test/.cases)
+
+ -- John L. Ries <john@theyarnbard.com>  Mon, 28 Dec 2026 23:45:44 -0800
+
 sdata (0.37.34-1) unstable; urgency=medium
 
   * USE /CHARSET=UTF-16 reads the byte order from a byte-order mark; a UTF-16BE file no longer loads as garbage (P-3)

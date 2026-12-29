@@ -1,5 +1,5 @@
 Name:           sdata
-Version:        0.37.34
+Version:        0.38.0
 Release:        1%{?dist}
 Summary:        A statistical data interpreter for processing datasets.
 
@@ -71,6 +71,9 @@ make install DESTDIR=%{buildroot} PREFIX=/usr DOCDIR=%{_docdir}/%{name}
 %{_docdir}/%{name}/LICENSE
 
 %changelog
+* Mon Dec 28 2026 John L. Ries <john@theyarnbard.com> - 0.38.0-1
+- C4.5/C5.0 input format (USE reads .names + .data/.test/.cases)
+
 * Fri Dec 11 2026 John L. Ries <john@theyarnbard.com> - 0.37.34-1
 - USE /CHARSET=UTF-16 reads the byte order from a byte-order mark; a UTF-16BE file no longer loads as garbage (P-3)
 
