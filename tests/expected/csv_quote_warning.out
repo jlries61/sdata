@@ -1,0 +1,19 @@
+Warning: "tests/data/csv_quote_warning.csv", data row 6, column 2: unclosed quote -- value includes the quote character
+Dataset opened: tests/data/csv_quote_warning.csv
+1.00000 "q" x
+2.00000 "
+3.00000 'a'
+4.00000 Bob "x"
+5.00000 plain
+6.00000 "unclosed
+
+RUN complete. 6 records and 2 variables processed.
+Warning: "tests/data/csv_quote_warning2.csv", data row 1, column 2: unclosed quote -- value includes the quote character
+Dataset opened: tests/data/csv_quote_warning2.csv
+1.00000 "abc"def
+RUN complete. 1 records and 2 variables processed.
+Dataset saved: tests/data/csv_quote_roundtrip.csv
+RUN complete. 1 records and 1 variables processed.
+Dataset opened: tests/data/csv_quote_roundtrip.csv
+"q" x
+RUN complete. 1 records and 1 variables processed.
