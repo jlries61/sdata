@@ -1,6 +1,6 @@
 # SData Threat Model
 
-**Version:** 0.37.0 | **Date:** 2026-09-28 | **Status:** Current
+**Version:** 0.38.0 | **Date:** 2026-12-29 | **Status:** Current
 
 *Refreshed for the three-crate split (v0.8.0, ADRs 039–043) and the input
 surface added since v0.6.13: multi-dataset `USE` / merge modes, transient
@@ -13,6 +13,11 @@ external-input surfaces added by ADR-083 and ADR-084 (2026-09-23/25) that
 this document did not previously cover — flagged by the 2026-09-26 standards
 audit. The previous header date (2026-06-09) had itself drifted from the
 file's actual last edit (2026-09-03, per `git log`); corrected here.*
+
+*2026-12-29: added the C4.5/C5.0 (C5) input format (sdata 0.38.0, ADR-085;
+sdata-core ADR-0031) — asset and attack-surface entries, its whole-file load
+under D1, and its missing fuzz driver under Known Gaps — flagged by the
+feature's final review.*
 
 ---
 
@@ -47,7 +52,7 @@ document covers the `sdata` interpreter.
 
 | Asset | Description | Owner |
 |---|---|---|
-| Input data files | CSV, ODF, OOXML datasets read by SData | Operator |
+| Input data files | CSV, ODF, OOXML datasets read by SData; C4.5/C5.0 (C5) `.names` + `.data` pairs (read-only) | Operator |
 | Output data files | CSV, ODF, OOXML files written by SAVE/WRITE | Operator |
 | Host filesystem access | Read/write within the OS account's permissions | OS |
 | SQLite temp file | On-disk backing store for large tables; deleted on exit | SData |
@@ -95,6 +100,7 @@ When running as root (POSIX) or SYSTEM (Windows), `--noshell` and
 | CSV file (USE / WRITE) | Data — untrusted field values | `SData_Core.CSV`, `SData_Core.File_IO.CSV` | Column names enter SQLite DDL |
 | ODF file (USE / WRITE) | Data — untrusted XML/Zip | `SData_Core.File_IO.ODF` | XML-Ada DOM parser |
 | OOXML file (USE / WRITE) | Data — untrusted XML/Zip | `SData_Core.File_IO.OOXML` | XML-Ada DOM + Zip-Ada |
+| C5 file pair (USE / `-u`, read-only) | Data — untrusted text | `SData_Core.File_IO.C5`, `SData_Core.File_IO.C5_Syntax`, `SData_Core.File_IO.Text_Load` | A second file, the `.names` partner, is opened implicitly — its path is derived from the data file's (same stem), not named by the script. Both files are loaded whole into memory (on a 304 MB data file, peak about 0.3 GB above the CSV reader's), and a file of 2 GiB or more is refused before it is read. Hand-written tokenizer for the names grammar and the data lines (no library parser); attribute names enter the table, so reach T1's `Sql_Id` path like CSV headers |
 | Multi-dataset USE / merge | Script-controlled combination | `SData.Merge`, `SData.Transient_Table` | `/BY`, `/APPEND`, `/JOIN`, `/INTERLEAVE`; in-memory transient tables (do **not** spill) |
 | Per-dataset / per-target options | Script-controlled names | `SData.Transient_Table` (`Apply_Rename`/`Keep`/`Drop`) | `KEEP=`/`DROP=`/`RENAME=`/`IN=` on USE and SAVE; RENAME-derived names reach the table |
 | SYSTEM / SHELL argument | Script-controlled string | `sdata_core-system.adb` | Passed to `/bin/sh -c` |
@@ -292,6 +298,13 @@ threshold, rows are spilled to SQLite and the in-memory footprint is bounded.
 For file parsing, no per-row or per-column cell limit is enforced during the
 initial read — the limit applies to the in-memory table after loading.
 
+The C5 reader (ADR-085) does not stream: it loads the whole `.data` file (and
+its `.names` partner) into memory before building the table, so its peak is
+higher than the CSV reader's — about 0.3 GB more on a 304 MB file. A data
+file of 2 GiB or more is refused up front (`too large for the C5 reader (2 GiB
+limit)`), and a single data line of any length is handled on the heap, not
+the stack.
+
 **Residual risk:** A file with millions of rows and thousands of columns
 could cause significant wall-clock time before the spill threshold kicks in.
 No per-file size or column-count cap exists. `--clen`'s truncation warning
@@ -456,6 +469,7 @@ should use `--nosubmit`.
 | ~~No per-file size cap during CSV read~~ | **Resolved 2026-05-14 (ce037be):** `Add_Row` in `sdata_core-table.adb` already spills in-memory segments to SQLite (batched inserts) whenever `Max_Table_Cells` is reached, then continues. `Fetch_From_Disk` reads segments back on demand. For the streaming UTF-8/ASCII path the full file is always read; no truncation occurs. |
 | No script execution timeout | A WHILE loop that iterates for hours is not constrained. This is by design but documented here for completeness. |
 | ~~No fuzz coverage of the merge / RENAME surface~~ | **Closed 2026-06-10** (standards-review remediation #7, fuzz half): `bin/merge_fuzz_driver` derives 2–4 transient tables (typed columns, byte-derived rows) with a RENAME map from stdin and exercises `Transient_Table.Apply_Rename` / `Sort_By` and every `SData.Merge.Combine_*` combiner (Positional / Match / Interleave / Join / Append). Seed corpus: 7 files in `tests/fuzz_corpus/merge/`, plus merge/RENAME syntax seeds under `tests/fuzz_corpus/script/`; wired into `make fuzz-corpus` (CI). |
+| No C5 fuzz driver | `make fuzz-corpus` covers CSV, ODS, XLSX, script and merge input, not the C4.5/C5.0 reader (names-file tokenizer, data-line splitter). Its coverage is the unit tests (`tests/c5_syntax_tests.adb` in sdata-core) and the `tests/c5_*.cmd` integration tests. Follow-up: a `c5_fuzz_driver` with a seed corpus, wired into `make fuzz-corpus`. |
 | No transient-table spill | Transient merge/projection intermediates are in-memory only and not bounded by `-m` (see D4). |
 | No formal SAST | `gnatcheck.rules` with two rules (`Recursive_Subprograms`, `Too_Many_Parameters:8`) and `make gnatcheck` target exist; intentional exceptions carry in-source `pragma Annotate` exemptions. `gnatcheck` is NOT run in CI — available in Ubuntu's `asis-programs` package (not in `gnat`); not found on Debian or openSUSE. `make gnatcheck` available for manual use on Ubuntu hosts. CodePeer (commercial) has not been run. AFL++ corpus regression runs in CI; full coverage-guided fuzzing is not continuous. |
 
