@@ -1,0 +1,24 @@
+Target attribute: PLAT$
+Dataset opened: tests/data/c5/latin1.data
+Permanent Variables (Table Columns):
+CAFÃ© PLAT$
+Session Variables (SET):
+(none)
+Obs    CAFÃ©  PLAT$
+-------------------
+  1  1.50000  thÃ© 
+  2  2.00000  cafÃ©
+-------------------
+Target attribute: PLAT$
+Dataset opened: tests/data/c5/latin1.data
+Permanent Variables (Table Columns):
+CAFÉ PLAT$
+Session Variables (SET):
+(none)
+Obs     CAFÉ  PLAT$
+-------------------
+  1  1.50000  thé  
+  2  2.00000  café 
+-------------------
+Error: "tests/data/c5/basic.names": not valid UTF-16 text (CHARSET=UTF-16)
+Error: "tests/data/c5/basic.names": not valid UTF-16 text (CHARSET=UTF-16)
