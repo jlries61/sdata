@@ -13,4 +13,12 @@ package SData.Reserved_Keywords is
    --  names collide with a keyword are flagged.
    function Set return SData_Core.Commands.Reserved_Keyword_Sets.Set;
 
+   --  Name as NAMES shows it (ADR-086): in backticks when it could not be
+   --  typed bare in a script, so the listing can be pasted back.  A bare
+   --  name, as SData.Lexer reads one, is an ASCII letter or '_' followed by
+   --  ASCII letters, digits, '_', '$', '%' or '.', and is not a reserved
+   --  keyword (case ignored).  A name holding a backtick or a line break
+   --  cannot be quoted and is returned unchanged.
+   function Display_Name (Name : String) return String;
+
 end SData.Reserved_Keywords;

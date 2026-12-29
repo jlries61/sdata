@@ -4,7 +4,7 @@ Warning: "tests/data/c5/basic.data", line 7, column "Agent%": non-numeric value 
 Target attribute: OUTCOME$
 Dataset opened: tests/data/c5/basic.data
 Permanent Variables (Table Columns):
-OUTCOME$ AGE PLAN TYPE$ SIZE$ CITY$ SIGNUP DATE$ SIGNUP TIME$ AGENT%
+OUTCOME$ AGE `PLAN TYPE$` SIZE$ CITY$ `SIGNUP DATE$` `SIGNUP TIME$` AGENT%
 Session Variables (SET):
 (none)
 Obs  OUTCOME$       AGE  PLAN TYPE$    SIZE$   CITY$         SIGNUP DATE$  SIGNUP TIME$  AGENT%
@@ -50,7 +50,7 @@ Dataset opened: tests/data/c5/basic.data
 Target attribute: OUTCOME$
 Dataset opened: tests/data/c5/basic.data
 Permanent Variables (Table Columns):
-OUTCOME$ AGE PLAN TYPE$ SIZE$ CITY$ SIGNUP DATE$ SIGNUP TIME$ AGENT$
+OUTCOME$ AGE `PLAN TYPE$` SIZE$ CITY$ `SIGNUP DATE$` `SIGNUP TIME$` AGENT$
 Session Variables (SET):
 (none)
 Obs  OUTCOME$       AGE  PLAN TYPE$    SIZE$   CITY$         SIGNUP DATE$  SIGNUP TIME$  AGENT$                  
@@ -69,7 +69,7 @@ Warning: "tests/data/c5/long.data", line 2, column "Average page view duration f
 Target attribute: ID
 Dataset opened: tests/data/c5/long.data
 Permanent Variables (Table Columns):
-ID AVERAGE PAGE VIEW DURATION FOR SESSIONS REFERRED BY PARTNER SIT% AVERAGE PAGE VIEW DURATION FOR SESSIONS REFERRED BY PARTNER S_2$
+ID `AVERAGE PAGE VIEW DURATION FOR SESSIONS REFERRED BY PARTNER SIT%` `AVERAGE PAGE VIEW DURATION FOR SESSIONS REFERRED BY PARTNER S_2$`
 Session Variables (SET):
 (none)
 Warning: column name "Average page view du..." is 71 characters long; truncated to 64

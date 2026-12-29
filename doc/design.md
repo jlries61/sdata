@@ -157,7 +157,7 @@ Quoted Identifiers (Backtick Form):
 - The identifier between backticks is taken verbatim and upper-cased on lookup, exactly like a bare identifier.
 - Examples: `` `AS` `` (column named AS), `` `col with spaces` `` (column with embedded spaces).
 - Empty backticks (` `` `) and unterminated or newline-containing backtick sequences are lexical errors.
-- *NAMES* output and error messages show the bare name without backticks; the backtick form is an input notation only.
+- *NAMES* shows a name in backticks when it could not be typed bare, so its listing can be pasted back into a script (ADR-086): a bare name is an ASCII letter or *\_* followed by ASCII letters, digits, *\_*, *\$*, *%* or *.*, and is not a reserved keyword; an array element column *base(n)* stays bare only when a bare subscript *base(n)* reaches it (*base* is a registered array, *n* is in range and has no leading zeros), and is quoted otherwise. A name containing a backtick or a line break cannot be quoted and is shown as it is. Error messages and the headings of command output (*TABLES*, *STATS*, *DISPLAY*) show the bare name.
 - When *USE* loads a dataset with column names matching reserved keywords, an advisory warning is emitted showing the backtick form to use. This warning is controlled by *OPTIONS WARNRESERVED* (default: YES).
 
 ### 3.3 Arrays
@@ -1063,7 +1063,7 @@ END IF</pre></td>
 <td><em>NAMES</em></td>
 <td><em>NAMES</em></td>
 <td>Immediate Execution</td>
-<td>Display the names of the currently defined variables, listing permanent and temporary variables separately.</td>
+<td>Display the names of the currently defined variables, listing permanent and temporary variables separately. A name that could not be typed bare in a script (one containing spaces, a reserved keyword, a name starting with a digit) is shown in backticks, e.g. <code>`REGISTRATION GENDER$`</code>, so the listing can be pasted back as input (see Quoted Identifiers, &sect;3.2; ADR-086).</td>
 </tr>
 <tr>
 <td><em>NEW</em></td>

@@ -2,6 +2,6 @@ Warning: column name "Aééééééééé..." is 81 characters long; truncated t
 Dataset opened: tests/data/utf8_long_name.csv
 RUN complete. 1 records and 2 variables processed.
 Permanent Variables (Table Columns):
-Aééééééééééééééééééééééééééééééé B
+`Aééééééééééééééééééééééééééééééé` B
 Session Variables (SET):
 (none)

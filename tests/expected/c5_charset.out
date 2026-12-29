@@ -1,7 +1,7 @@
 Target attribute: PLAT$
 Dataset opened: tests/data/c5/latin1.data
 Permanent Variables (Table Columns):
-CAFÃ© PLAT$
+`CAFÃ©` PLAT$
 Session Variables (SET):
 (none)
 Obs    CAFÃ©  PLAT$
@@ -12,7 +12,7 @@ Obs    CAFÃ©  PLAT$
 Target attribute: PLAT$
 Dataset opened: tests/data/c5/latin1.data
 Permanent Variables (Table Columns):
-CAFÉ PLAT$
+`CAFÉ` PLAT$
 Session Variables (SET):
 (none)
 Obs     CAFÉ  PLAT$

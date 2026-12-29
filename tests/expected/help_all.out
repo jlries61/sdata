@@ -390,6 +390,9 @@ Column ranges are supported:  DISPLAY A-Z
 
 Command: NAMES
 Lists currently defined permanent and temporary variables.
+A name that could not be typed bare (spaces or other punctuation,
+a leading digit, a reserved keyword) is shown in backticks, e.g.
+`REGISTRATION GENDER$`, so the list can be pasted back as input.
 Execution: Immediate -- takes effect at once.
 
 Command: DELETE
