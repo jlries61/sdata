@@ -4,23 +4,32 @@
 
 with Ada.Characters.Handling;    use Ada.Characters.Handling;
 with Ada.Containers.Indefinite_Hashed_Sets;
-with Ada.Strings.Hash;
 
 package body SData.Transient_Table is
 
    --  Internal helper: returns the 1-based index of the column whose
-   --  upper-cased name equals Upper_Name, or 0 if not found.
+   --  upper-cased name equals Upper_Name, or 0 if not found.  O(1) through
+   --  the name index.
    function Column_Index_Upper
      (T : Table; Upper_Name : String) return Natural
    is
+      C : constant Name_Index_Maps.Cursor := T.Index.Find (Upper_Name);
    begin
-      for I in 1 .. Natural (T.Cols.Length) loop
-         if To_Upper (To_String (T.Cols (I).Name)) = Upper_Name then
-            return I;
-         end if;
-      end loop;
+      if Name_Index_Maps.Has_Element (C) then
+         return Name_Index_Maps.Element (C);
+      end if;
       return 0;
    end Column_Index_Upper;
+
+   --  Rebuild the name index from Cols after columns are removed or
+   --  renamed (positions shift, names change).
+   procedure Rebuild_Index (T : in out Table) is
+   begin
+      T.Index.Clear;
+      for I in 1 .. Natural (T.Cols.Length) loop
+         T.Index.Insert (To_Upper (To_String (T.Cols (I).Name)), I);
+      end loop;
+   end Rebuild_Index;
 
    --  Map a name's type suffix to a column type: '$' -> string,
    --  '%' -> integer, otherwise numeric (float).  Mirrors the evaluator's
@@ -71,6 +80,7 @@ package body SData.Transient_Table is
            with "Transient_Table.Add_Column: duplicate name " & Name;
       end if;
       T.Cols.Append ((Name => To_Unbounded_String (Name), Typ => Col_Type));
+      T.Index.Insert (To_Upper (Name), Natural (T.Cols.Length));
       --  Pre-fill the new column with missing values for existing rows.
       for R in 1 .. T.N_Rows loop
          Empty.Append ((Kind => SData_Core.Values.Val_Missing));
@@ -82,6 +92,11 @@ package body SData.Transient_Table is
    begin
       return Column_Index_Upper (T, To_Upper (Name)) /= 0;
    end Has_Column;
+
+   function Column_Index (T : Table; Name : String) return Natural is
+   begin
+      return Column_Index_Upper (T, To_Upper (Name));
+   end Column_Index;
 
    function Column_Count (T : Table) return Natural is
    begin
@@ -250,6 +265,7 @@ package body SData.Transient_Table is
             T.Data.Delete (I);
          end if;
       end loop;
+      Rebuild_Index (T);
    end Apply_Keep;
 
    ---------------------------------------------------------------------------
@@ -266,6 +282,9 @@ package body SData.Transient_Table is
             if Idx /= 0 then
                T.Cols.Delete (Idx);
                T.Data.Delete (Idx);
+               --  Later columns shift down; the next lookup needs fresh
+               --  positions.
+               Rebuild_Index (T);
             end if;
          end;
       end loop;
@@ -357,43 +376,55 @@ package body SData.Transient_Table is
       end loop;
 
       --  Apply: simultaneous rename evaluated against original names.
-      for I in 1 .. Natural (T.Cols.Length) loop
-         declare
-            Col_Up : constant String :=
-              To_Upper (To_String (T.Cols (I).Name));
-         begin
-            for P of Pairs loop
-               if To_Upper (To_String (P.Old_Name)) = Col_Up then
-                  declare
-                     Entry_Val : Col_Entry := T.Cols (I);
-                     New_Typ   : constant SData_Core.Table.Column_Type :=
-                       Type_From_Name (To_String (P.New_Name));
-                     use type SData_Core.Table.Column_Type;
-                  begin
-                     if New_Typ /= Entry_Val.Typ then
-                        --  Convert every value in this column to the new kind.
-                        declare
-                           CV       : Value_Vectors.Vector := T.Data (I);
-                           New_Kind : constant SData_Core.Values.Value_Kind :=
-                             Kind_Of (New_Typ);
-                        begin
-                           for R in 1 .. Natural (CV.Length) loop
-                              CV.Replace_Element
-                                (R, SData_Core.Values.Convert_Value
-                                      (CV.Element (R), New_Kind));
-                           end loop;
-                           T.Data.Replace_Element (I, CV);
-                        end;
-                        Entry_Val.Typ := New_Typ;
-                     end if;
-                     Entry_Val.Name := P.New_Name;
-                     T.Cols.Replace_Element (I, Entry_Val);
-                  end;
-                  exit;
-               end if;
-            end loop;
-         end;
-      end loop;
+      --  Converting a value can still raise part-way (e.g. a float too
+      --  large for an integer on X -> X%); rebuild the index before
+      --  re-raising so it matches whatever was already renamed.
+      begin
+         for I in 1 .. Natural (T.Cols.Length) loop
+            declare
+               Col_Up : constant String :=
+                 To_Upper (To_String (T.Cols (I).Name));
+            begin
+               for P of Pairs loop
+                  if To_Upper (To_String (P.Old_Name)) = Col_Up then
+                     declare
+                        Entry_Val : Col_Entry := T.Cols (I);
+                        New_Typ   : constant SData_Core.Table.Column_Type :=
+                          Type_From_Name (To_String (P.New_Name));
+                        use type SData_Core.Table.Column_Type;
+                     begin
+                        if New_Typ /= Entry_Val.Typ then
+                           --  Convert every value in this column to the new
+                           --  kind.
+                           declare
+                              CV       : Value_Vectors.Vector := T.Data (I);
+                              New_Kind :
+                                constant SData_Core.Values.Value_Kind :=
+                                  Kind_Of (New_Typ);
+                           begin
+                              for R in 1 .. Natural (CV.Length) loop
+                                 CV.Replace_Element
+                                   (R, SData_Core.Values.Convert_Value
+                                         (CV.Element (R), New_Kind));
+                              end loop;
+                              T.Data.Replace_Element (I, CV);
+                           end;
+                           Entry_Val.Typ := New_Typ;
+                        end if;
+                        Entry_Val.Name := P.New_Name;
+                        T.Cols.Replace_Element (I, Entry_Val);
+                     end;
+                     exit;
+                  end if;
+               end loop;
+            end;
+         end loop;
+      exception
+         when others =>
+            Rebuild_Index (T);
+            raise;
+      end;
+      Rebuild_Index (T);
    end Apply_Rename;
 
    ---------------------------------------------------------------------------

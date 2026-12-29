@@ -2,6 +2,8 @@
 --  License: GNU General Public License v3 or later
 
 with Ada.Characters.Handling; use Ada.Characters.Handling;
+with Ada.Containers.Indefinite_Hashed_Maps;
+with Ada.Strings.Hash;
 with SData_Core.Config.Runtime;
 with SData_Core.Values;
 with SData_Core.Table;
@@ -27,17 +29,10 @@ package body SData.Merge is
       Inputs   : Table_Vectors.Vector;
       Warnings : in out Warning_Vectors.Vector)
    is
+      --  Result's columns and Sources are appended together, so a result
+      --  column's position is also its Sources index.
       function Find_Result_Col (Up : String) return Natural is
-      begin
-         for I in 1 .. SData.Transient_Table.Column_Count (Result) loop
-            if To_Upper
-                 (SData.Transient_Table.Column_Name (Result, I)) = Up
-            then
-               return I;
-            end if;
-         end loop;
-         return 0;
-      end Find_Result_Col;
+        (SData.Transient_Table.Column_Index (Result, Up));
    begin
       for T_Idx in 1 .. Natural (Inputs.Length) loop
          declare
@@ -759,16 +754,24 @@ package body SData.Merge is
       package Dest_Vectors is new Ada.Containers.Vectors
         (Index_Type => Positive, Element_Type => Dest_Entry);
 
-      Result : SData.Transient_Table.Table;
-      Dests  : Dest_Vectors.Vector;
+      --  Upper-cased destination name -> Dests index, so finding a column's
+      --  destination is O(1) rather than a scan of Dests (sdata-core#202).
+      package Dest_Index_Maps is new Ada.Containers.Indefinite_Hashed_Maps
+        (Key_Type        => String,
+         Element_Type    => Positive,
+         Hash            => Ada.Strings.Hash,
+         Equivalent_Keys => "=");
+
+      Result     : SData.Transient_Table.Table;
+      Dests      : Dest_Vectors.Vector;
+      Dest_Index : Dest_Index_Maps.Map;
 
       function Find_Dest (Up : String) return Natural is
+         C : constant Dest_Index_Maps.Cursor := Dest_Index.Find (Up);
       begin
-         for I in 1 .. Natural (Dests.Length) loop
-            if To_Upper (To_String (Dests (I).Name)) = Up then
-               return I;
-            end if;
-         end loop;
+         if Dest_Index_Maps.Has_Element (C) then
+            return Dest_Index_Maps.Element (C);
+         end if;
          return 0;
       end Find_Dest;
    begin
@@ -789,6 +792,8 @@ package body SData.Merge is
                   if Pos = 0 then
                      Dests.Append
                        ((Name => To_Unbounded_String (Dest), Typ => CT));
+                     Dest_Index.Insert
+                       (To_Upper (Dest), Natural (Dests.Length));
                   else
                      Dests (Pos).Typ := Reconcile_Type (Dests (Pos).Typ, CT);
                   end if;
