@@ -102,6 +102,98 @@ procedure Execute_Tables (Stmt : Statement_Access) is
       Hash            => Ada.Strings.Hash,
       Equivalent_Keys => "=");
 
+   --  ---- gathered-column cache (performance only) ----
+   --
+   --  Once the table has spilled to the SQLite backing store, a read of a
+   --  spilled row through Get_Value loads that row's whole segment -- every
+   --  column -- so each pass TABLES makes down one column re-read the entire
+   --  table (55 requests over a 70-million-cell table took hours).  Instead,
+   --  each crossing variable is gathered once: Prefetch_Column loads the one
+   --  column in a single indexed query, and its values are copied into a
+   --  local vector indexed by physical row, which every later pass (every BY
+   --  group, every request naming that variable) reads in O(1).  The cache
+   --  holds at most Max_Table_Cells gathered cells -- the user's own memory
+   --  budget -- and is flushed when the next request's columns would not
+   --  fit; a request's own columns are always gathered.  Results are
+   --  identical with or without the cache.
+   package Value_Vectors is new Ada.Containers.Vectors (Positive, Values.Value,
+                                                        Values."=");
+   package Column_Caches is new Ada.Containers.Indefinite_Hashed_Maps
+     (Key_Type        => String,
+      Element_Type    => Value_Vectors.Vector,
+      Hash            => Ada.Strings.Hash,
+      Equivalent_Keys => "=",
+      "="             => Value_Vectors."=");
+   Cache       : Column_Caches.Map;   --  upper-cased name -> column values
+   Table_Rows  : constant Natural := SData_Core.Table.Row_Count;
+   Use_Cache   : constant Boolean :=
+     SData_Core.Config.Max_Table_Cells > 0
+     and then Long_Long_Integer (Table_Rows)
+                * Long_Long_Integer (SData_Core.Table.Column_Count)
+              >= Long_Long_Integer (SData_Core.Config.Max_Table_Cells);
+
+   --  Make every crossing variable of Req resident in Cache.
+   procedure Gather_Request_Columns (Req : Table_Request) is
+      Missing : Natural := 0;
+      V       : Variable_List;
+   begin
+      if not Use_Cache then
+         return;
+      end if;
+      V := Req.Vars;
+      while V /= null loop
+         if not Cache.Contains
+                  (To_Upper (V.Var.Start_Name (1 .. V.Var.Start_Len)))
+         then
+            Missing := Missing + 1;
+         end if;
+         V := V.Next;
+      end loop;
+      if Missing = 0 then
+         return;
+      end if;
+      if Long_Long_Integer (Natural (Cache.Length) + Missing)
+           * Long_Long_Integer (Table_Rows)
+         > Long_Long_Integer (SData_Core.Config.Max_Table_Cells)
+      then
+         Cache.Clear;
+      end if;
+      V := Req.Vars;
+      while V /= null loop
+         declare
+            Name : constant String :=
+              To_Upper (V.Var.Start_Name (1 .. V.Var.Start_Len));
+            Col  : Value_Vectors.Vector;
+         begin
+            if not Cache.Contains (Name) then
+               SData_Core.Table.Prefetch_Column (Name);
+               Col.Reserve_Capacity (Ada.Containers.Count_Type (Table_Rows));
+               for P in 1 .. Table_Rows loop
+                  Col.Append (SData_Core.Table.Get_Value (P, Name));
+               end loop;
+               Cache.Insert (Name, Col);
+            end if;
+         end;
+         V := V.Next;
+      end loop;
+   end Gather_Request_Columns;
+
+   --  Value of Col at physical row P: from Cache when gathered there,
+   --  otherwise straight from the table.
+   function Cell (P : Positive; Col : String) return Values.Value is
+   begin
+      if Use_Cache then
+         declare
+            Cur : constant Column_Caches.Cursor := Cache.Find (To_Upper (Col));
+         begin
+            if Column_Caches.Has_Element (Cur) then
+               return Cache.Constant_Reference (Cur).Element (P);
+            end if;
+         end;
+      end if;
+      return SData_Core.Table.Get_Value (P, Col);
+   end Cell;
+
    --  Build the distinct, ordered levels of Col across the given physical rows.
    --  Membership uses a Disp-text -> index map (Pos) so accumulation is
    --  O(rows), not O(rows * distinct-levels) as the old linear scan was.  Pos
@@ -115,7 +207,7 @@ procedure Execute_Tables (Stmt : Statement_Access) is
    begin
       for P of Rows loop
          declare
-            V : constant Values.Value := SData_Core.Table.Get_Value (P, Col);
+            V : constant Values.Value := Cell (P, Col);
          begin
             if Is_Present (V, Include_Missing) then
                declare
@@ -190,8 +282,8 @@ procedure Execute_Tables (Stmt : Statement_Access) is
       --  is jointly present and "." becomes a valid level in both margins.
       for P of Rows loop
          declare
-            A : constant Values.Value := SData_Core.Table.Get_Value (P, V1);
-            B : constant Values.Value := SData_Core.Table.Get_Value (P, V2);
+            A : constant Values.Value := Cell (P, V1);
+            B : constant Values.Value := Cell (P, V2);
          begin
             if Is_Present (A, Include_Missing)
               and then Is_Present (B, Include_Missing)
@@ -216,9 +308,9 @@ procedure Execute_Tables (Stmt : Statement_Access) is
          for P of Joint_Rows loop
             declare
                I   : constant Positive :=
-                 P1 (To_String (Disp_Of (SData_Core.Table.Get_Value (P, V1))));
+                 P1 (To_String (Disp_Of (Cell (P, V1))));
                J   : constant Positive :=
-                 P2 (To_String (Disp_Of (SData_Core.Table.Get_Value (P, V2))));
+                 P2 (To_String (Disp_Of (Cell (P, V2))));
                Key : constant String := Cell_Key (I, J);
             begin
                if JT.Cells.Contains (Key) then
@@ -835,7 +927,7 @@ procedure Execute_Tables (Stmt : Statement_Access) is
                   for I in 1 .. K loop
                      declare
                         V : constant Values.Value :=
-                          SData_Core.Table.Get_Value (P, To_String (Names (I)));
+                          Cell (P, To_String (Names (I)));
                      begin
                         if not Is_Present (V, Include_Missing) then
                            OK := False; exit;
@@ -1116,8 +1208,7 @@ procedure Execute_Tables (Stmt : Statement_Access) is
       end loop;
       --  Missing rows for a single var = rows excluded by the present guard.
       for P of Rows loop
-         if not Is_Present (SData_Core.Table.Get_Value (P, Col),
-                            Include_Missing)
+         if not Is_Present (Cell (P, Col), Include_Missing)
          then
             Missing := Missing + 1;
          end if;
@@ -1279,7 +1370,7 @@ procedure Execute_Tables (Stmt : Statement_Access) is
                   for I in 1 .. K loop
                      declare
                         V : constant Values.Value :=
-                          SData_Core.Table.Get_Value (P, To_String (Names (I)));
+                          Cell (P, To_String (Names (I)));
                      begin
                         if not Is_Present (V, Include_Missing) then
                            OK := False; exit;
@@ -1538,6 +1629,7 @@ begin
             Req : Table_Request := Stmt.Requests;
          begin
             while Req /= null loop
+               Gather_Request_Columns (Req);
                Render_Request (G, Req);
                if Save_Active then
                   Save_Request_Rows (G, Req);

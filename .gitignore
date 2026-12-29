@@ -111,6 +111,7 @@ tests/data/dupcol_wide_gen/
 tests/data/wide_column_load_gen/
 tests/data/wide_merge_gen/
 tests/data/c5_gen/
+tests/data/tables_spill_gen/
 
 # gnatmetric complexity gate
 /tools/
