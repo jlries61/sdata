@@ -1,0 +1,7 @@
+Error: C5: names file not found for "tests/data/c5/nopartner.data" (tried "tests/data/c5/nopartner.names", "tests/data/c5/nopartner.NAMES")
+Target attribute: OUTCOME$
+Dataset opened: tests/data/c5/EXPLICIT.DATA
+Permanent Variables (Table Columns):
+OUTCOME$ AGE PLAN TYPE$ SIZE$ CITY$ SIGNUP DATE$ SIGNUP TIME$ AGENT$
+Session Variables (SET):
+(none)

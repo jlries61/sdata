@@ -1012,7 +1012,7 @@ package body SData.Parser is
    --    IN     = identifier        (USE only; error if Allow_IN is False)
    --    IF     = expression        (USE and SAVE; error if Allow_IF is False)
    --    HEADER = YES|NO
-   --    FMT    = CSV|ODF|ODS|OOXML|XLSX
+   --    FMT    = CSV|ODF|ODS|OOXML|XLSX|C5|C45  (C5/C45: USE only)
    --    CHARSET = string           (may be multi-token: e.g. UTF-16 LE)
    --    DLM    = string
    --    SHEET  = string
@@ -1209,6 +1209,14 @@ package body SData.Parser is
                            Opts.Fmt_Override := SData_Core.Config.ODF;
                         elsif Val_Str = "OOXML" or else Val_Str = "XLSX" then
                            Opts.Fmt_Override := SData_Core.Config.OOXML;
+                        elsif Val_Str = "C5" or else Val_Str = "C45" then
+                           --  C4.5/C5.0 is read-only (ADR-085).
+                           if not Allow_USE_Only then
+                              raise Script_Error with
+                                 "C5 format is read-only (USE only) at line"
+                                 & Val_Tok.Line'Image;
+                           end if;
+                           Opts.Fmt_Override := SData_Core.Config.C5;
                         else
                            raise Script_Error with
                               "Unknown format """ & Val_Str &
@@ -1407,9 +1415,18 @@ package body SData.Parser is
                   Opts.Fmt_Override := SData_Core.Config.ODF;
                elsif Val_Str = "OOXML" or else Val_Str = "XLSX" then
                   Opts.Fmt_Override := SData_Core.Config.OOXML;
+               elsif Val_Str = "C5" or else Val_Str = "C45" then
+                  --  C4.5/C5.0 is read-only (ADR-085).
+                  if not Allow_USE_Only then
+                     raise Script_Error with
+                        "C5 format is read-only (USE only) at line"
+                        & Val_Tok.Line'Image;
+                  end if;
+                  Opts.Fmt_Override := SData_Core.Config.C5;
                else
                   raise Script_Error with
-                     "/FMT= must be CSV, ODF, or OOXML at line" & Val_Tok.Line'Image;
+                     "/FMT= must be CSV, ODF, OOXML, or C5 (USE only) at line"
+                     & Val_Tok.Line'Image;
                end if;
 
             elsif Flag_Name = "HEADER"
@@ -2959,9 +2976,14 @@ package body SData.Parser is
                      Stmt.Table_Save_Fmt := SData_Core.Config.ODF;
                   elsif Val = "OOXML" or else Val = "XLSX" then
                      Stmt.Table_Save_Fmt := SData_Core.Config.OOXML;
+                  elsif Val = "C5" or else Val = "C45" then
+                     --  C4.5/C5.0 is read-only (ADR-085).
+                     raise Script_Error with
+                        "TABLES: C5 format is read-only (USE only) at line"
+                        & Val_Tok.Line'Image;
                   else
                      raise Script_Error with
-                        "TABLES: /FMT= must be CSV, ODF, or OOXML";
+                        "TABLES: /FMT= must be CSV, ODF, OOXML, or C5 (USE only)";
                   end if;
                end;
 

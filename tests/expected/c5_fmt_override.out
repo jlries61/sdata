@@ -1,0 +1,24 @@
+Error: C5: "tests/data/c5/prose.names", line 6: expected ':' after attribute name
+Dataset opened: tests/data/c5/prose.data
+Permanent Variables (Table Columns):
+ID SCORE LABEL$
+Session Variables (SET):
+(none)
+Obs       ID    SCORE  LABEL$
+-----------------------------
+  1  1.00000  2.50000  alpha 
+  2  2.00000  3.75000  beta  
+  3  3.00000        .  gamma 
+-----------------------------
+Dataset opened: tests/data/c5/prose.data
+Dataset opened: tests/data/c5/classic.data
+Permanent Variables (Table Columns):
+ID SCORE LABEL$ HEIGHT WEIGHT CLASS$
+Session Variables (SET):
+(none)
+Obs       ID    SCORE  LABEL$   HEIGHT    WEIGHT  CLASS$
+--------------------------------------------------------
+  1  1.00000  2.50000  alpha   1.50000  60.00000  good  
+  2  2.00000  3.75000  beta    2.25000  72.50000  bad   
+  3  3.00000        .  gamma         .  80.00000  good  
+--------------------------------------------------------

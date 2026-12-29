@@ -94,6 +94,7 @@ that might relitigate a settled question.
 | ADR-082 | The lexer rejects a character it does not recognize instead of silently skipping it | 2026-09-21 | Accepted |
 | ADR-083 | USE `/MISSING=` (a token list) and SAVE `/MISSING=` (a single write token) let a script declare its own missing-value sentinels (amended: ODF/OOXML read-side support) | 2026-09-23 | Accepted (amended) |
 | ADR-084 | USE `/TYPES=` declares a column's type explicitly, in either of two equivalent spellings, as the recovery path when NSCAN inference guesses wrong | 2026-09-25 | Accepted |
+| ADR-085 | C4.5/C5.0 is a read-only input format, selected by a `.names` partner unless `/FMT=` says otherwise | 2026-12-28 | Accepted |
 
 ---
 
@@ -3650,3 +3651,54 @@ ADR-0019 is untouched; this is additive to it. No feature flag: omitting `/TYPES
 current behavior, verified by 707 integration tests and 148 file-IO unit tests passing unchanged.
 20 `TYPES-*` unit tests and 6 `.cmd` tests cover both spellings, all three formats, demotion, the two
 error paths, and the `/MISSING=` composition.
+
+### ADR-085: C4.5/C5.0 is a read-only input format, selected by a `.names` partner unless `/FMT=` says otherwise
+
+**Date:** 2026-12-28 | **Status:** Accepted
+
+**Context.** The user wants to analyse datasets that exist only in Quinlan's C4.5 / C5.0 (See5) form:
+a `.names` file declaring the attributes beside a `.data` (or `.test` / `.cases`) file of
+comma-separated cases. The CSV reader cannot stand in for it: C5 has no quoting (a `"` inside a value
+is data, and the CSV reader would split the row on it) and uses backslash escapes the CSV reader does
+not know. Two existing populations constrain how the format is selected: `.data` files with no
+`.names` beside them (the NIPS-2003 sets, and any CSV that `SAVE` wrote as `x.data`) must keep
+loading as CSV; and UCI datasets pair a CSV `.data` file with a `.names` file that is a prose
+description, not a C5 declaration. Full design: `doc/specs/2026-12-28-c5-input-format-design.md`.
+
+**Decision.**
+
+1. **A dedicated, read-only reader** in sdata-core (`SData_Core.File_IO.C5`; sdata-core ADR-0031).
+   There is no writer: `SAVE /FMT=C5` (and the per-target `FMT=C5`) and `TABLES /SAVE= /FMT=C5` are
+   parse errors, `C5 format is read-only (USE only)`; `--outfmt c5` is a command-line error (exit 1).
+   `SAVE "x.data"` keeps writing CSV.
+2. **Selection for `.data` / `.test` / `.cases` (any case).** An explicit format always decides:
+   `/FMT=` on `USE` or in a dataset's parenthesized options, or `--infmt` (every recognised
+   `--infmt` value counts as explicit). Otherwise the file is read as C5 if its `.names` partner
+   exists, and as CSV if it doesn't. There is **no fallback**: a partner that doesn't parse is an
+   error naming the file and line, never a silent switch to CSV. `/FMT=CSV` is how to read the UCI
+   prose case. The `.csv` / `.ods` / `.xlsx` precedence is unchanged.
+3. **Spelling.** `/FMT=C5` with the alias `/FMT=C45`, `USE` only; `--infmt c5`. With `/FMT=C5`, an
+   unquoted name with no extension gets `.DATA` rather than `.CSV`, as `SAVE /FMT=ODF` picks `.ODS`.
+   `-u` keeps taking a file name, so `-u x.data` follows the rule in 2.
+4. **Everything loads; nothing is invented.** Every attribute becomes a column, `ignore` included
+   (user decision). Discrete attributes are character. There is no automatic numeric detection for
+   numeric-looking value lists (deferred, user decision); `/TYPES=` is the remedy and matches the
+   final column names. `NULL` and every declared value are text; `?`, empty and `N/A` are missing.
+   Date/time attributes are text (sdata has no such type); `[ordered]` is accepted but not used;
+   computed attributes (`:=`) are skipped with a note.
+5. **Rules the published grammar leaves open**, decided here: a class line that is a single token
+   naming no declared attribute is an **error** rather than a one-value class list (which would
+   silently add a `CLASS$` column and shift every field); one trailing unescaped `.` on a case is
+   dropped (C4.5 lets a case end with a period); `/HEADER=` and `/DLM=` are ignored for C5 input,
+   and `/NSCAN=` is ignored with a note.
+6. **Warn and continue on bad data**, in sdata's existing style: an undeclared discrete value is
+   kept, and a case with the wrong field count is padded or truncated; each prints a capped warning
+   citing the line number. Columns are never dropped or shifted silently.
+
+**Consequences.** `Format_Type` gains `C5` (shared by input and output, so `Open_Output` and SAVE's
+default-extension `case` each gained a branch). sdata-core's `Execute_USE` gains a defaulted
+`Fmt_Specified` parameter, threaded to `Open_Input`; data-vandal compiles unchanged and reads C5
+through the extension rule for free (adding C5 to data-vandal's own format names is a follow-up).
+A `.data` file without a partner loads byte-for-byte as before. Not done: writing C5, reading
+straight from zip files, line-wrapped cases (reported by the field-count warning, not misparsed),
+and a `/NAMES=` option to pair differently named files.

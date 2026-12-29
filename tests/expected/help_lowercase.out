@@ -1,6 +1,7 @@
 Command: USE [MOCK | "filename[sheet]"] [/FMT=format] [/NSCAN=n] [/MISSING=list]
      [/TYPES=collist]
-Loads a dataset from CSV, ODF, or OOXML files into the Data Table.
+Loads a dataset from CSV, ODF, OOXML, or C4.5/C5.0 files into the
+Data Table.
 USE MOCK generates synthetic test data.
 Sheet selection (ODF/OOXML only):
   Append the sheet name in brackets inside the filename string.
@@ -8,8 +9,9 @@ Sheet selection (ODF/OOXML only):
   If omitted or not found, the first sheet is used.
   Example:  USE "sales.xlsx[Q2]"
 Options:
-  /FMT=format  Specifies the file format (CSV, ODF, OOXML).
+  /FMT=format  Specifies the file format (CSV, ODF, OOXML, C5).
                Default is auto-detected from file extension.
+               C45 is an alias of C5.  C5 is accepted on USE only.
   /NSCAN=n     Number of rows to scan for type detection (default: 20).
   /MISSING="tok[,tok...]"  Literal strings treated as missing, in
                addition to the built-in "" and "." (never replaced).
@@ -75,6 +77,30 @@ Merge (two or more comma-separated datasets):
     USE a(IN=ina), b(IN=inb) -- usable in LET/IF during the RUN that
     follows, auto-dropped afterward; KEEP it explicitly to make it a
     permanent variable instead.
+C4.5/C5.0 files (read-only; SAVE /FMT=C5 is an error):
+  A .names file declares the attributes; a .data, .test or .cases
+  file holds the cases.  Such a file is read as C5 when its .names
+  file exists (x.data -> x.names; .NAMES first for an all-uppercase
+  extension), and as CSV when it does not.  An explicit /FMT= or
+  --infmt always decides: USE "x.data" /FMT=CSV reads a CSV even
+  if x.names exists.  /FMT=C5 on a bare name appends .DATA.
+  Every attribute becomes a column, ignore attributes included:
+  continuous -> numeric; value lists, discrete N, ignore, date,
+  time, timestamp, label -> character ($ appended).  Computed
+  attributes (:=) are not evaluated and get no column; [ordered]
+  is not used; there is no date type.  A first line naming an
+  attribute marks the target (it must be declared); a first line
+  listing class values adds a final CLASS$ column from the last
+  field of each case.
+  Data: fields split on unescaped commas; no quote processing; one
+  trailing unescaped '.' is dropped.  ?, empty and N/A are missing;
+  NULL and all declared values load as text.  An undeclared value
+  is kept; a case with too few or too many fields is padded or
+  truncated; both warn (capped) citing the line number.
+  Names over 64 characters are cut (a collision gets _2, _3, ...).
+  Discrete columns load as character; use /TYPES= (matching the
+  final names) to make one integer or numeric, e.g. /TYPES="VISITS%".
+  /HEADER= and /DLM= are ignored; /NSCAN= is ignored with a note.
 Formula cells (ODF/OOXML):
   sdata has no built-in formula evaluator.
   If LibreOffice (soffice) is on PATH, it is invoked to recalculate

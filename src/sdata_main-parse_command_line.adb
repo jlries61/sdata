@@ -6,6 +6,34 @@ separate (SData_Main)
 function Parse_Command_Line return Parsed_Args is
    Result : Parsed_Args;
    Idx    : Positive := 1;
+
+   --  --infmt: every recognised value is an explicit input format, which
+   --  beats the C5 .data/.test/.cases extension rule (ADR-085).
+   procedure Set_Input_Format (Val : String) is
+   begin
+      if Val = "csv" then Input_Format := CSV;
+      elsif Val = "ods" or Val = "odf" then Input_Format := ODF;
+      elsif Val = "xlsx" or Val = "ooxml" then Input_Format := OOXML;
+      elsif Val = "c5" then Input_Format := C5;
+      else return;
+      end if;
+      Input_Format_Specified := True;
+   end Set_Input_Format;
+
+   --  --outfmt: False (after reporting the error) for c5, which is
+   --  read-only; unrecognised values are ignored, as before.
+   function Set_Output_Format (Val : String) return Boolean is
+   begin
+      if Val = "csv" then Output_Format := CSV;
+      elsif Val = "ods" or Val = "odf" then Output_Format := ODF;
+      elsif Val = "xlsx" or Val = "ooxml" then Output_Format := OOXML;
+      elsif Val = "c5" then
+         Put_Line_Error ("Error: C5 format is read-only (USE only)");
+         Set_Exit_Status (Failure);
+         return False;
+      end if;
+      return True;
+   end Set_Output_Format;
 begin
    --  Manual command-line argument parsing loop.
    while Idx <= Argument_Count loop
@@ -68,20 +96,14 @@ begin
                declare
                   Val : constant String := Argument (Idx);
                begin
-                  if Val = "csv" then Input_Format := CSV;
-                  elsif Val = "ods" or Val = "odf" then Input_Format := ODF;
-                  elsif Val = "xlsx" or Val = "ooxml" then Input_Format := OOXML;
-                  end if;
+                  Set_Input_Format (Val);
                end;
             end if;
          elsif Arg'Length > 8 and then Arg (1 .. 8) = "--infmt=" then
             declare
                Val : constant String := Arg (9 .. Arg'Last);
             begin
-               if Val = "csv" then Input_Format := CSV;
-               elsif Val = "ods" or Val = "odf" then Input_Format := ODF;
-               elsif Val = "xlsx" or Val = "ooxml" then Input_Format := OOXML;
-               end if;
+               Set_Input_Format (Val);
             end;
          elsif Arg = "-s" then
             if Idx < Argument_Count then
@@ -107,9 +129,9 @@ begin
                declare
                   Val : constant String := Argument (Idx);
                begin
-                  if Val = "csv" then Output_Format := CSV;
-                  elsif Val = "ods" or Val = "odf" then Output_Format := ODF;
-                  elsif Val = "xlsx" or Val = "ooxml" then Output_Format := OOXML;
+                  if not Set_Output_Format (Val) then
+                     Result.Outcome := Exit_Now;
+                     return Result;
                   end if;
                end;
             end if;
@@ -117,9 +139,9 @@ begin
             declare
                Val : constant String := Arg (10 .. Arg'Last);
             begin
-               if Val = "csv" then Output_Format := CSV;
-               elsif Val = "ods" or Val = "odf" then Output_Format := ODF;
-               elsif Val = "xlsx" or Val = "ooxml" then Output_Format := OOXML;
+               if not Set_Output_Format (Val) then
+                  Result.Outcome := Exit_Now;
+                  return Result;
                end if;
             end;
          elsif Arg = "-m" then

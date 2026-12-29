@@ -1,0 +1,11 @@
+1. Title: Synthetic prose dataset (UCI-style description file)
+
+2. Sources:
+   (a) Made up for the sdata test suite.
+
+3. Number of Instances: 3
+
+4. Attribute Information:
+   1. id: integer identifier
+   2. score: a real number
+   3. label: a word

@@ -147,7 +147,11 @@ procedure Execute_USE (Stmt : Statement_Access) is
             Nscan_Rows  => Stmt.NSCAN_Val,
             Missing_Tokens => Stmt.Missing_Val (1 .. Stmt.Missing_Len),
             Declared_Types => Stmt.Types_Val (1 .. Stmt.Types_Len),
-            Is_Mock     => Stmt.Is_Mock);
+            Is_Mock     => Stmt.Is_Mock,
+            --  An explicit format (/FMT= or --infmt) beats the C5
+            --  extension rule (ADR-085).
+            Fmt_Specified => Stmt.Format_Specified
+                             or else SData_Core.Config.Input_Format_Specified);
       end;
 
       --  Apply per-dataset RENAME / KEEP / DROP for single-dataset
@@ -383,7 +387,11 @@ procedure Execute_USE (Stmt : Statement_Access) is
                      Declared_Types =>
                         Spec.Opts.Types_Val
                            (1 .. Spec.Opts.Types_Len),
-                     Is_Mock     => Spec.Is_Mock);
+                     Is_Mock     => Spec.Is_Mock,
+                     Fmt_Specified =>
+                        Spec.Opts.Format_Specified
+                        or else
+                        SData_Core.Config.Input_Format_Specified);
 
                   --  Snapshot the global table into a transient
                   --  copy -- filtered by this spec's IF=, if any

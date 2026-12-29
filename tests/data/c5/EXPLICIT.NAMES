@@ -1,0 +1,11 @@
+| Synthetic C5.0 schema: target-attribute form (first line names the target).
+Outcome.
+
+Outcome:      yes, no.
+Age:          continuous.
+Plan Type:    basic, premium\.plus, NULL.   | NULL is a declared value, not missing
+Size:         [ordered] small, medium, large.
+City:         ignore.
+Signup Date:  date.
+Signup Time:  time.
+Agent:        discrete 20.
