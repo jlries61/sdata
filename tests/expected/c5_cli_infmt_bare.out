@@ -1,6 +1,6 @@
 Target attribute: OUTCOME$
 Dataset opened: tests/data/c5/EXPLICIT.DATA
 Permanent Variables (Table Columns):
-OUTCOME$ AGE PLAN TYPE$ SIZE$ CITY$ SIGNUP DATE$ SIGNUP TIME$ AGENT$
+OUTCOME$ AGE `PLAN TYPE$` SIZE$ CITY$ `SIGNUP DATE$` `SIGNUP TIME$` AGENT$
 Session Variables (SET):
 (none)

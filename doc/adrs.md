@@ -95,6 +95,7 @@ that might relitigate a settled question.
 | ADR-083 | USE `/MISSING=` (a token list) and SAVE `/MISSING=` (a single write token) let a script declare its own missing-value sentinels (amended: ODF/OOXML read-side support) | 2026-09-23 | Accepted (amended) |
 | ADR-084 | USE `/TYPES=` declares a column's type explicitly, in either of two equivalent spellings, as the recovery path when NSCAN inference guesses wrong | 2026-09-25 | Accepted |
 | ADR-085 | C4.5/C5.0 is a read-only input format, selected by a `.names` partner unless `/FMT=` says otherwise | 2026-12-28 | Accepted |
+| ADR-086 | NAMES shows a name in backticks when it could not be typed bare | 2026-12-29 | Accepted |
 
 ---
 
@@ -3703,3 +3704,44 @@ through the extension rule for free (adding C5 to data-vandal's own format names
 A `.data` file without a partner loads byte-for-byte as before. Not done: writing C5, reading
 straight from zip files, line-wrapped cases (reported by the field-count warning, not misparsed),
 and a `/NAMES=` option to pair differently named files.
+
+### ADR-086: NAMES shows a name in backticks when it could not be typed bare
+
+**Date:** 2026-12-29 | **Status:** Accepted
+
+**Context.** The quoted-identifiers design (`doc/specs/2026-05-30-quoted-identifiers-design.md`)
+kept backticks out of all output: "`NAMES` / error-message display: still print the bare name
+without backticks. Quoting is an input notation, not part of the name." That was harmless while
+column names were mostly identifiers. Wide real datasets changed it: a C4.5/C5.0 `.names` file
+(ADR-085), or any CSV header, can produce hundreds of names with spaces, such as
+`REGISTRATION GENDER$` or `NUM MAIN/HOME TEMPLATE VIEWS`. NAMES prints names separated by single
+spaces, so such a listing cannot be read back into names at all, and a user copying a name from
+it into a script must work out for themselves that it needs backticks.
+
+**Decision.** NAMES (both the table-column and the session-variable lists) shows a name in
+backticks when it could not be typed bare in a script, so the listing reads unambiguously and can
+be pasted back as input (user decision, 2026-12-29). The test mirrors the lexer:
+
+1. A bare name is an ASCII letter or `_`, followed by ASCII letters, digits, `_`, `$`, `%` or `.`,
+   and is not a reserved keyword (case ignored; `SData.Reserved_Keywords`). Function names are
+   not keywords and stay bare.
+2. An array element column `base(n)` stays bare only when a bare subscript `base(n)` actually
+   reaches it: `base` is a registered array, `n` is within its range and written without leading
+   zeros, and the array maps element `n` to this column. USE does not register an array whose base
+   is also a plain column (it then advises the backtick form itself), and `R(0)` or `S(01)` name no
+   element, so those are quoted. The check asks the array table rather than the name's shape.
+3. Anything else is shown in backticks: `` `REGISTRATION GENDER$` ``, `` `BY` ``, `` `1ST` ``,
+   `` `CAFé` ``.
+4. A name containing a backtick or a line break cannot be quoted (backticks have no escape) and is
+   shown as it is.
+
+**Scope.** NAMES only (user decision). Error messages, the headings of command output (`TABLES`,
+`STATS`, `DISPLAY`) and the `Target attribute:` line keep the bare name: they are labels for a
+person to read, where backticks would only add clutter. data-vandal's output is unchanged.
+
+**Consequences.** Supersedes the quoted-identifiers design's display rule for NAMES only (the
+design.md §3.2 bullet is rewritten). Every NAMES listing that includes such a name changes; the
+affected expected outputs gained backticks and nothing else (every changed line is a NAMES line).
+`SData.Reserved_Keywords` gains `Display_Name`, which now depends on `SData_Core.Variables` for
+the array check; its keyword set (already the USE-time warning's) also decides quoting, so it
+must stay in step with the lexer's keyword chain as before.

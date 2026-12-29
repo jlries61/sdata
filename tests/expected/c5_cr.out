@@ -2,7 +2,7 @@ Warning: "tests/data/c5/cr.data", line 7: 2 of 8 expected fields -- missing colu
 Target attribute: OUTCOME$
 Dataset opened: tests/data/c5/cr.data
 Permanent Variables (Table Columns):
-OUTCOME$ AGE PLAN TYPE$ SIZE$ CITY$ SIGNUP DATE$ SIGNUP TIME$ AGENT$
+OUTCOME$ AGE `PLAN TYPE$` SIZE$ CITY$ `SIGNUP DATE$` `SIGNUP TIME$` AGENT$
 Session Variables (SET):
 (none)
 Obs  OUTCOME$       AGE  PLAN TYPE$    SIZE$   CITY$        SIGNUP DATE$  SIGNUP TIME$  AGENT$                  

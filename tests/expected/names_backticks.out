@@ -1,0 +1,8 @@
+Dataset opened: tests/data/names_quoting.csv
+warning: column "BY" matches a reserved keyword; reference it as `BY` or rename it
+x 2.00000 3.00000 4.00000 y 5 3.00000
+RUN complete. 1 records and 7 variables processed.
+Permanent Variables (Table Columns):
+ID `A B$` `BY` `1ST` OK.NAME$ `MAIN/HOME` _N%
+Session Variables (SET):
+`TOTAL COUNT` PLAIN
