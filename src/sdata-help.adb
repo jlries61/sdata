@@ -81,6 +81,7 @@ package body SData.Help is
       Put_Line ("  /FMT=format  Specifies the file format (CSV, ODF, OOXML, C5).");
       Put_Line ("               Default is auto-detected from file extension.");
       Put_Line ("               C45 is an alias of C5.  C5 is accepted on USE only.");
+      Put_Line ("               XLSX and MSEXCEL are aliases of OOXML, ODS of ODF.");
       Put_Line ("  /NSCAN=n     Number of rows to scan for type detection (default: 20).");
       Put_Line ("  /MISSING=""tok[,tok...]""  Literal strings treated as missing, in");
       Put_Line ("               addition to the built-in """" and ""."" (never replaced).");
@@ -192,6 +193,7 @@ package body SData.Help is
       Put_Line ("Options:");
       Put_Line ("  /FMT=format  Specifies the output format (CSV, ODF, OOXML).");
       Put_Line ("               Default is auto-detected from file extension.");
+      Put_Line ("               XLSX and MSEXCEL are aliases of OOXML, ODS of ODF.");
       Put_Line ("               C5 is read-only (USE only): /FMT=C5 is an error, and");
       Put_Line ("               SAVE ""x.data"" writes CSV.");
       Put_Line ("  /HEADER=val  Whether to write a header row (YES or NO). Default: YES.");

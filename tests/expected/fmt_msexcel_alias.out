@@ -1,0 +1,25 @@
+Dataset saved: tests/data/fmt_msexcel_a.dat
+RUN complete. 1 records and 2 variables processed.
+Dataset opened: tests/data/fmt_msexcel_a.dat
+1.00000 one
+RUN complete. 1 records and 2 variables processed.
+Dataset saved: tests/data/fmt_msexcel_b.dat
+Dataset saved: tests/data/fmt_msexcel_c.dat
+RUN complete. 1 records and 2 variables processed.
+Dataset opened: tests/data/fmt_msexcel_b.dat
+1.00000 one
+RUN complete. 1 records and 2 variables processed.
+Frequency table for S$
+
+S$     Frequency    Percent  Cum_Freq  Cum_Percent
+--------------------------------------------------
+one            1  100.00000         1    100.00000
+Total          1  100.00000                       
+--------------------------------------------------
+
+TABLES complete.
+Dataset opened: tests/data/fmt_msexcel_t.dat
+Permanent Variables (Table Columns):
+S$ FREQUENCY PERCENT CUM_FREQ CUM_PERCENT
+Session Variables (SET):
+(none)

@@ -96,6 +96,7 @@ that might relitigate a settled question.
 | ADR-084 | USE `/TYPES=` declares a column's type explicitly, in either of two equivalent spellings, as the recovery path when NSCAN inference guesses wrong | 2026-09-25 | Accepted |
 | ADR-085 | C4.5/C5.0 is a read-only input format, selected by a `.names` partner unless `/FMT=` says otherwise | 2026-12-28 | Accepted |
 | ADR-086 | NAMES shows a name in backticks when it could not be typed bare | 2026-12-29 | Accepted |
+| ADR-087 | `/FMT=MSEXCEL` is accepted as an alias of OOXML, as design.md always specified | 2026-12-29 | Accepted |
 
 ---
 
@@ -3745,3 +3746,26 @@ affected expected outputs gained backticks and nothing else (every changed line 
 `SData.Reserved_Keywords` gains `Display_Name`, which now depends on `SData_Core.Variables` for
 the array check; its keyword set (already the USE-time warning's) also decides quoting, so it
 must stay in step with the lexer's keyword chain as before.
+
+### ADR-087: `/FMT=MSEXCEL` is accepted as an alias of OOXML, as design.md always specified
+
+**Date:** 2026-12-29 | **Status:** Accepted
+
+**Context.** design.md's SAVE row has listed `FMT = <CSV | ODF | OOXML | MSEXCEL>`, "OOXML and
+MSEXCEL are equivalent", since the original design.odt. The parser never accepted it: `SAVE "m"
+/FMT=MSEXCEL` failed with `/FMT= must be CSV, ODF, OOXML, or C5 (USE only)` (sdata#142). No ADR
+retired it; it was specified and never built. Meanwhile the parser had quietly gained `XLSX` (of
+OOXML) and `ODS` (of ODF) as aliases, which design.md's USE row and the CLI flags document.
+
+**Decision.** Implement what design.md specifies rather than drop it (user decision, 2026-12-29).
+`MSEXCEL`, in any case, is a third name for OOXML wherever `/FMT=` names a spreadsheet format:
+USE and SAVE (statement-level and per-dataset/per-target), `TABLES /SAVE=`, and FPATH. All four
+parse sites now share one test, `Is_OOXML_Name` in `SData.Parser`, so the names cannot drift apart
+again.
+
+**Scope.** `/FMT=` only, the place design.md names it. `--infmt`/`--outfmt` and file extensions
+are unchanged (`.msexcel` is no file extension), and data-vandal's parser is untouched.
+
+**Consequences.** design.md's USE and SAVE rows, HELP USE and HELP SAVE, and the man page's
+per-dataset and per-target `FMT=` entries and FILE FORMATS heading now list the aliases (`XLSX`
+and `MSEXCEL` of OOXML, `ODS` of ODF). The parse errors still list only the canonical names.

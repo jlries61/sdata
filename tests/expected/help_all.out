@@ -13,6 +13,7 @@ Options:
   /FMT=format  Specifies the file format (CSV, ODF, OOXML, C5).
                Default is auto-detected from file extension.
                C45 is an alias of C5.  C5 is accepted on USE only.
+               XLSX and MSEXCEL are aliases of OOXML, ODS of ODF.
   /NSCAN=n     Number of rows to scan for type detection (default: 20).
   /MISSING="tok[,tok...]"  Literal strings treated as missing, in
                addition to the built-in "" and "." (never replaced).
@@ -121,6 +122,7 @@ Sheet selection (ODF/OOXML only):
 Options:
   /FMT=format  Specifies the output format (CSV, ODF, OOXML).
                Default is auto-detected from file extension.
+               XLSX and MSEXCEL are aliases of OOXML, ODS of ODF.
                C5 is read-only (USE only): /FMT=C5 is an error, and
                SAVE "x.data" writes CSV.
   /HEADER=val  Whether to write a header row (YES or NO). Default: YES.
