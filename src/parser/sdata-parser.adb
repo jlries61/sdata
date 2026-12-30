@@ -98,7 +98,8 @@ package body SData.Parser is
    --  USE /PREFIX= (ADR-088): the value, an unquoted name or a quoted
    --  string, must be a letter or _ followed by letters, digits or _, so
    --  every generated name (<prefix>1, <prefix>2, ...) can be typed bare.
-   function Require_Prefix (Val_Tok : Token) return String is
+   function Require_Prefix
+     (Val_Tok : Token; Slash : Boolean := True) return String is
       V  : constant String := Val_Tok.Text (1 .. Val_Tok.Length);
       OK : Boolean := V'Length in 1 .. Max_Prefix_Len
                       and then (V (V'First) in 'A' .. 'Z' | 'a' .. 'z' | '_');
@@ -108,7 +109,8 @@ package body SData.Parser is
       end loop;
       if not OK or else Val_Tok.Kind = Token_Quoted_Identifier then
          raise Script_Error with
-            "/PREFIX= must be a name of at most" & Max_Prefix_Len'Image
+            (if Slash then "/" else "") & "PREFIX= must be a name of at most"
+            & Max_Prefix_Len'Image
             & " characters: a letter or _ followed by letters, digits"
             & " or _ at line" & Val_Tok.Line'Image;
       end if;
@@ -1332,7 +1334,8 @@ package body SData.Parser is
                      end if;
                      declare
                         P : constant String :=
-                           Require_Prefix (Get_Next_Token (Ctx.Lex_Ctx));
+                           Require_Prefix (Get_Next_Token (Ctx.Lex_Ctx),
+                                           Slash => False);
                      begin
                         Opts.Prefix_Val (1 .. P'Length) := P;
                         Opts.Prefix_Len := P'Length;

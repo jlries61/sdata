@@ -28,8 +28,8 @@ the last dataset wins with a warning) — `/PREFIX=` is the remedy.
   `USE "a.csv" (HEADER=NO PREFIX=A), "b.csv" (HEADER=NO PREFIX=B)` gives `A1 A2 A3 B1 B2`.
 - **Value:** an unquoted name or a quoted string. It must start with an ASCII letter or `_` and
   contain only ASCII letters, digits and `_`, so every generated name can be typed bare; at most 32
-  characters. Anything else is a parse error (`/PREFIX= must be a name: a letter or _ followed by
-  letters, digits or _`). Like every column name the result is stored in upper case
+  characters. Anything else is a parse error (`/PREFIX= must be a name of at most 32 characters: a letter or _
+  followed by letters, digits or _`). Like every column name the result is stored in upper case
   (`/PREFIX=abc` gives `ABC1`; found while implementing).
 - **Blank header cells** use the prefix too: one rule, "a column with no usable name".
 - **Formats:** CSV, ODF and OOXML. C4.5/C5.0 always names its attributes, so the option has no

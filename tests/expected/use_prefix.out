@@ -53,3 +53,23 @@ Session Variables (SET):
 1.00000 x 3.00000
 2.00000 y 4.00000
 RUN complete. 2 records and 3 variables processed.
+Dataset opened: tests/data/prefix_a.csv
+Permanent Variables (Table Columns):
+X1 X2$ X3
+Session Variables (SET):
+(none)
+Dataset opened: tests/data/prefix_blank_header.csv
+Permanent Variables (Table Columns):
+A F2$ C%
+Session Variables (SET):
+(none)
+Dataset opened: tests/data/prefix_blank_header.csv
+Permanent Variables (Table Columns):
+A COL2$ C
+Session Variables (SET):
+(none)
+Dataset opened: tests/data/types_quoted_header.csv
+Permanent Variables (Table Columns):
+A% `B B` C
+Session Variables (SET):
+(none)

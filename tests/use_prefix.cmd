@@ -29,4 +29,15 @@ USE "tests/data/prefix_blank_header.ods" /PREFIX=F
 NAMES
 PRINT A F2$ C
 RUN
+REM /TYPES= names a generated column by its generated name, headerless or
+REM in a header with a blank cell (and C is declared integer, C%):
+USE "tests/data/prefix_a.csv" /HEADER=NO /PREFIX=X /TYPES="X2$"
+NAMES
+USE "tests/data/prefix_blank_header.csv" /PREFIX=F /TYPES="F2$,C%"
+NAMES
+USE "tests/data/prefix_blank_header.csv" /TYPES="COL2$"
+NAMES
+REM ...and a quoted CSV header name is matched unquoted (found in review):
+USE "tests/data/types_quoted_header.csv" /TYPES="A%"
+NAMES
 QUIT

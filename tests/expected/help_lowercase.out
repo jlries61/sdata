@@ -47,8 +47,9 @@ Options:
                fails silently.  Run NAMES after USE to see the result.
                Also legal per-dataset (in parentheses, like NSCAN=).
   /PREFIX=name Names a column that has no usable header name: every
-               column of a CSV read with /HEADER=NO, and a blank header
-               cell in any CSV, ODF or OOXML file.  Such a column is the
+               column of a CSV read with /HEADER=NO, and a header cell
+               that is blank or gives no usable name (e.g. a number in
+               an OOXML header).  Such a column is the
                prefix plus its 1-based position: COL1, COL2, ... by
                default; /PREFIX=X gives X1, X2, ...  The name is a letter
                or _ followed by letters, digits or _ (at most 32).

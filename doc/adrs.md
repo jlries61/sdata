@@ -3776,7 +3776,8 @@ and `MSEXCEL` of OOXML, `ODS` of ODF). The parse errors still list only the cano
 **Date:** 2026-12-29 | **Status:** Accepted
 
 **Context.** A column with no usable header name — every column of a CSV read with `/HEADER=NO`,
-and a blank header cell in a CSV, ODF or OOXML file — has always been named `COL` followed by its
+and a header cell that is blank or gives no usable name (such as a number in an OOXML header) in
+a CSV, ODF or OOXML file — has always been named `COL` followed by its
 1-based position. That rule was undocumented, and when several headerless files are merged every
 one of them produces `COL1…`: the columns collide ("last dataset wins") and the earlier file's data
 is replaced (sdata#143). Design: `doc/specs/2026-12-29-use-prefix-design.md`.
@@ -3789,7 +3790,10 @@ parentheses, wherever `/TYPES=` is accepted (user decision, 2026-12-29). Such a 
 1. The value is an unquoted name or a quoted string: a letter or `_` followed by letters, digits
    or `_`, at most 32 characters, so every generated name can be typed bare. Anything else is a
    parse error. Like every column name, the result is stored in upper case.
-2. The prefix applies to blank header cells too: one rule, "a column with no usable name".
+2. The prefix applies to such header cells too: one rule, "a column with no usable name".
+   `/TYPES=` refers to the column by its generated name; for CSV the name list `/TYPES=` matches
+   against now uses the same naming as the load itself, which also fixes declaring a column whose
+   header is quoted (`"A","B b"`), previously reported as missing (found in review).
 3. USE only; SAVE and its targets reject it. C4.5/C5.0 files name every attribute and are
    unaffected; MOCK ignores it.
 4. A statement-level `/PREFIX=` on a multi-file USE is refused like the other statement-level

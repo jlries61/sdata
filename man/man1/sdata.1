@@ -606,7 +606,10 @@ file's own header suffix, the declaration wins and a note says so.
 Prefix for a column that has no usable header name: every column of a CSV
 file read with
 .BR HEADER=NO ,
-and a blank header cell in a CSV, ODF or OOXML file.
+and a header cell that is blank or gives no usable name (such as a number in
+an OOXML header) in a CSV, ODF or OOXML file.
+.B TYPES=
+refers to such a column by its generated name.
 Such a column is named the prefix followed by its 1\-based position:
 .BR COL1 ", " COL2 ", .\|.\|."
 by default,

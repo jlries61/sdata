@@ -116,13 +116,14 @@ package body SData.Help is
       Put_Line ("               fails silently.  Run NAMES after USE to see the result.");
       Put_Line ("               Also legal per-dataset (in parentheses, like NSCAN=).");
       Put_Line ("  /PREFIX=name Names a column that has no usable header name: every");
-      Put_Line ("               column of a CSV read with /HEADER=NO, and a blank header");
-      Put_Line ("               cell in any CSV, ODF or OOXML file.  Such a column is the");
+      Put_Line ("               column of a CSV read with /HEADER=NO, and a header cell");
+      Put_Line ("               that is blank or gives no usable name (e.g. a number in");
+      Put_Line ("               an OOXML header).  Such a column is the");
       Put_Line ("               prefix plus its 1-based position: COL1, COL2, ... by");
       Put_Line ("               default; /PREFIX=X gives X1, X2, ...  The name is a letter");
       Put_Line ("               or _ followed by letters, digits or _ (at most 32).");
       Put_Line ("               Also legal per-dataset, so merged headerless files need");
-      Put_Line ("               not collide: (HEADER=NO PREFIX=A), (HEADER=NO PREFIX=B)."); 
+      Put_Line ("               not collide: (HEADER=NO PREFIX=A), (HEADER=NO PREFIX=B).");
       Put_Line ("Per-dataset options (in parentheses after a filename):");
       Put_Line ("  (IF=expr)                Include a row from this input only when expr");
       Put_Line ("                           is true, tested as the row comes off this");
