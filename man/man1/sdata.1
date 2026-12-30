@@ -493,7 +493,14 @@ Override the input format for this dataset
 .RB ( CSV ", " ODF ", " OOXML ", " C5 ;
 .B C45
 is an alias of
-.BR C5 ).
+.BR C5 ,
+.BR XLSX " and " MSEXCEL
+of
+.BR OOXML ,
+and
+.B ODS
+of
+.BR ODF ).
 For a
 .BR .data / .test / .cases
 file an explicit format also beats the
@@ -659,7 +666,14 @@ internal table.
 .TP
 .BI FMT= format
 Output format for this target
-.RB ( CSV ", " ODF ", " OOXML ).
+.RB ( CSV ", " ODF ", " OOXML ;
+.BR XLSX " and " MSEXCEL
+are aliases of
+.BR OOXML ,
+and
+.B ODS
+of
+.BR ODF ).
 .B C5
 is read\-only: \fBFMT=C5\fR is a parse error here, on
 .BR SAVE 's
@@ -1991,7 +2005,7 @@ A file with no byte-order mark and a NUL byte among its first 4096 bytes
 .B ODF / ODS
 OpenDocument Spreadsheet (ISO/IEC 26300).
 .TP
-.B OOXML / XLSX
+.B OOXML / XLSX / MSEXCEL
 Office Open XML spreadsheet (ECMA\-376 / ISO/IEC 29500).
 .TP
 .B C5 / C45

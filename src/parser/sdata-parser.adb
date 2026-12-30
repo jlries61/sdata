@@ -70,6 +70,11 @@ package body SData.Parser is
      (T.Kind = Token_Identifier
         or else T.Kind = Token_Quoted_Identifier);
 
+   --  The /FMT= names of the OOXML format (S already upper-cased).  XLSX and
+   --  MSEXCEL are aliases (ADR-087); every /FMT= site uses this one test.
+   function Is_OOXML_Name (S : String) return Boolean is
+     (S = "OOXML" or else S = "XLSX" or else S = "MSEXCEL");
+
    --  Flag-value checks shared by USE, SAVE, TABLES and OUTPUT: an invalid
    --  value is an error, never a silent default (F32).
    function Require_Yes_No (Val_Tok : Token; Flag : String) return Boolean is
@@ -1207,7 +1212,7 @@ package body SData.Parser is
                            Opts.Fmt_Override := SData_Core.Config.CSV;
                         elsif Val_Str = "ODF" or else Val_Str = "ODS" then
                            Opts.Fmt_Override := SData_Core.Config.ODF;
-                        elsif Val_Str = "OOXML" or else Val_Str = "XLSX" then
+                        elsif Is_OOXML_Name (Val_Str) then
                            Opts.Fmt_Override := SData_Core.Config.OOXML;
                         elsif Val_Str = "C5" or else Val_Str = "C45" then
                            --  C4.5/C5.0 is read-only (ADR-085).
@@ -1413,7 +1418,7 @@ package body SData.Parser is
                   Opts.Fmt_Override := SData_Core.Config.CSV;
                elsif Val_Str = "ODF" or else Val_Str = "ODS" then
                   Opts.Fmt_Override := SData_Core.Config.ODF;
-               elsif Val_Str = "OOXML" or else Val_Str = "XLSX" then
+               elsif Is_OOXML_Name (Val_Str) then
                   Opts.Fmt_Override := SData_Core.Config.OOXML;
                elsif Val_Str = "C5" or else Val_Str = "C45" then
                   --  C4.5/C5.0 is read-only (ADR-085).
@@ -2974,7 +2979,7 @@ package body SData.Parser is
                      Stmt.Table_Save_Fmt := SData_Core.Config.CSV;
                   elsif Val = "ODF" or else Val = "ODS" then
                      Stmt.Table_Save_Fmt := SData_Core.Config.ODF;
-                  elsif Val = "OOXML" or else Val = "XLSX" then
+                  elsif Is_OOXML_Name (Val) then
                      Stmt.Table_Save_Fmt := SData_Core.Config.OOXML;
                   elsif Val = "C5" or else Val = "C45" then
                      --  C4.5/C5.0 is read-only (ADR-085).
@@ -3489,7 +3494,7 @@ package body SData.Parser is
                                     Stmt.Format_Specified := True;
                                     if Val_Str = "CSV" then Stmt.Fmt_Override := SData_Core.Config.CSV;
                                     elsif Val_Str = "ODF" or else Val_Str = "ODS" then Stmt.Fmt_Override := SData_Core.Config.ODF;
-                                    elsif Val_Str = "OOXML" or else Val_Str = "XLSX" then Stmt.Fmt_Override := SData_Core.Config.OOXML;
+                                    elsif Is_OOXML_Name (Val_Str) then Stmt.Fmt_Override := SData_Core.Config.OOXML;
                                     else
                                        raise Script_Error with
                                           "/FMT= must be CSV, ODF, or OOXML at line" & Val_Tok.Line'Image;
