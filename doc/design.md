@@ -2440,16 +2440,16 @@ Diagnostics:
 
 Input Control:
 
-- *-u *\<filename**\>: Open the specified file as the input dataset (Equivalent to a *USE* statement).
+- *-u* \<*filename*\>: Open the specified file as the input dataset (Equivalent to a *USE* statement).
 - *--infmt* \<*format*\> or *--infmt=*\<*format*\>: Specify the format of the input dataset: *csv*, *ods* or *odf*, *xlsx* or *ooxml*, or *c5* (C4.5 / C5.0), in any case. It is used by the *-u* dataset and by any *USE* without */FMT=*. It counts as an explicit format, so for a *.data*, *.test* or *.cases* file it decides between C4.5 / C5.0 and CSV, overriding the names-file rule (§4.1).
 
 Output Control:
 
-- *-o*: Open the specified file for console output (Equivalent to an *OUTPUT* statement).
+- *-o* \<*filename*\>: Open the specified file for console output (Equivalent to an *OUTPUT* statement).
 - *-p* \<specstr\>: Pager specification for interactive mode.
 - *-q*: Suppress writing of console output to standard output (can be undone with *ECHO ON*).
-- *-s*: Open the specified file as the output dataset (Equivalent to a *SAVE* statement).
-- *--outfmt*: Specify the format of the output dataset: *csv*, *ods* or *odf*, *xlsx* or *ooxml*, in any case. It is used by the *-s* dataset and by any *SAVE* without */FMT=*. *--outfmt c5* is an error (exit status 1), because C4.5 / C5.0 is read-only.
+- *-s* \<*filename*\>: Open the specified file as the output dataset (Equivalent to a *SAVE* statement).
+- *--outfmt* \<*format*\> or *--outfmt=*\<*format*\>: Specify the format of the output dataset: *csv*, *ods* or *odf*, *xlsx* or *ooxml*, in any case. It is used by the *-s* dataset and by any *SAVE* without */FMT=*. *--outfmt c5* is an error (exit status 1), because C4.5 / C5.0 is read-only.
 
 #### 8.12 Argument
 

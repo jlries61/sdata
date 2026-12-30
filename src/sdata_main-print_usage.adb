@@ -22,8 +22,10 @@ begin
    Put_Line ("  -k, --continue-on-error  Continue executing after a statement error");
    Put_Line ("  --ignore-math-errors     Math domain errors return MISSING instead of halting");
    Put_Line ("  --progress               Report record-count progress on stderr for long USE/RUN/SORT runs");
-   Put_Line ("  -u, --infmt              Input dataset and format");
-   Put_Line ("  -s, --outfmt             Output dataset and format");
+   Put_Line ("  -u <file>                Input dataset (same as USE)");
+   Put_Line ("  --infmt <fmt>            Input format: csv, ods/odf, xlsx/ooxml or c5");
+   Put_Line ("  -s <file>                Output dataset (same as SAVE)");
+   Put_Line ("  --outfmt <fmt>           Output format: csv, ods/odf or xlsx/ooxml");
    Put_Line ("  -o <file>                Console output file");
    Put_Line ("  -q                       Suppress console output (Quiet Mode)");
    Put_Line ("  -p <pager>               External pager command for interactive output");

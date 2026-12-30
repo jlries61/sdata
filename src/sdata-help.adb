@@ -882,8 +882,8 @@ package body SData.Help is
       Put_Line ("  -p <pager>           : External pager for interactive output");
       Put_Line ("  -q                   : Quiet mode (suppress console output)");
       Put_Line ("  -o <file>            : Redirect console output to file");
-      Put_Line ("  -u <fmt>             : Default input format (CSV/ODF/OOXML)");
-      Put_Line ("  -s <fmt>             : Default output format (CSV/ODF/OOXML)");
+      Put_Line ("  -u <file>            : Open <file> as the input dataset (like USE)");
+      Put_Line ("  -s <file>            : Register <file> as the output dataset (like SAVE)");
       Put_Line ("  --infmt=<fmt>        : Input format csv|ods|odf|xlsx|ooxml|c5; explicit,");
       Put_Line ("                         so it beats the .names rule for .data/.test/.cases");
       Put_Line ("  --outfmt=<fmt>       : Output format csv|ods|odf|xlsx|ooxml (c5 is an error)");
