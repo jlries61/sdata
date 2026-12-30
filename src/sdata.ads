@@ -23,5 +23,6 @@ package SData is
    Max_Options_Val_Len : constant := SData_Core.Max_Options_Val_Len;
    Max_Missing_Spec_Len : constant := SData_Core.Max_Missing_Spec_Len;
    Max_Types_Spec_Len   : constant := SData_Core.Max_Types_Spec_Len;
+   Max_Prefix_Len       : constant := 32;  -- max USE PREFIX= value (ADR-088)
 
 end SData;

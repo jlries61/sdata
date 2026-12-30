@@ -97,6 +97,7 @@ that might relitigate a settled question.
 | ADR-085 | C4.5/C5.0 is a read-only input format, selected by a `.names` partner unless `/FMT=` says otherwise | 2026-12-28 | Accepted |
 | ADR-086 | NAMES shows a name in backticks when it could not be typed bare | 2026-12-29 | Accepted |
 | ADR-087 | `/FMT=MSEXCEL` is accepted as an alias of OOXML, as design.md always specified | 2026-12-29 | Accepted |
+| ADR-088 | USE `/PREFIX=` chooses the prefix of the `COLn` names given to columns with no header name | 2026-12-29 | Accepted |
 
 ---
 
@@ -3769,3 +3770,31 @@ are unchanged (`.msexcel` is no file extension), and data-vandal's parser is unt
 **Consequences.** design.md's USE and SAVE rows, HELP USE and HELP SAVE, and the man page's
 per-dataset and per-target `FMT=` entries and FILE FORMATS heading now list the aliases (`XLSX`
 and `MSEXCEL` of OOXML, `ODS` of ODF). The parse errors still list only the canonical names.
+
+### ADR-088: USE `/PREFIX=` chooses the prefix of the `COLn` names given to columns with no header name
+
+**Date:** 2026-12-29 | **Status:** Accepted
+
+**Context.** A column with no usable header name — every column of a CSV read with `/HEADER=NO`,
+and a blank header cell in a CSV, ODF or OOXML file — has always been named `COL` followed by its
+1-based position. That rule was undocumented, and when several headerless files are merged every
+one of them produces `COL1…`: the columns collide ("last dataset wins") and the earlier file's data
+is replaced (sdata#143). Design: `doc/specs/2026-12-29-use-prefix-design.md`.
+
+**Decision.** Document the rule (design.md §4.2 and the USE row, HELP USE, the man page) and add
+`/PREFIX=<name>` to USE, as a whole-statement option and as a per-dataset option in a spec's
+parentheses, wherever `/TYPES=` is accepted (user decision, 2026-12-29). Such a column is named
+`<prefix><n>`; the default prefix is `COL`.
+
+1. The value is an unquoted name or a quoted string: a letter or `_` followed by letters, digits
+   or `_`, at most 32 characters, so every generated name can be typed bare. Anything else is a
+   parse error. Like every column name, the result is stored in upper case.
+2. The prefix applies to blank header cells too: one rule, "a column with no usable name".
+3. USE only; SAVE and its targets reject it. C4.5/C5.0 files name every attribute and are
+   unaffected; MOCK ignores it.
+4. A statement-level `/PREFIX=` on a multi-file USE is refused like the other statement-level
+   options there (sdata#144); give each input its own `PREFIX=`.
+
+**Consequences.** sdata-core threads `Column_Prefix` (default `"COL"`) through `Execute_USE`,
+`Open_Input` and the CSV, ODF and OOXML readers (sdata-core ADR-0032), so data-vandal is unchanged
+and its parser does not gain the option. Existing outputs are unchanged.

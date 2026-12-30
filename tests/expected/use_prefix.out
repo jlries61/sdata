@@ -1,0 +1,55 @@
+Dataset opened: tests/data/prefix_a.csv
+Permanent Variables (Table Columns):
+COL1 COL2 COL3
+Session Variables (SET):
+(none)
+Dataset opened: tests/data/prefix_a.csv
+Permanent Variables (Table Columns):
+X1 X2 X3
+Session Variables (SET):
+(none)
+Dataset opened: tests/data/prefix_a.csv
+Dataset opened: tests/data/prefix_b.csv
+Permanent Variables (Table Columns):
+A1 A2 A3 B_1 B_2
+Session Variables (SET):
+(none)
+1.00000 2.00000 3.00000 7.00000 8.00000
+4.00000 5.00000 6.00000 9.00000 10.00000
+RUN complete. 2 records and 5 variables processed.
+Dataset opened: tests/data/prefix_a.csv
+Dataset opened: tests/data/prefix_b.csv
+warning: column name collision: COL1 (last dataset wins)
+warning: column name collision: COL2 (last dataset wins)
+Permanent Variables (Table Columns):
+COL1 COL2 COL3
+Session Variables (SET):
+(none)
+Dataset opened: tests/data/prefix_a.csv
+Permanent Variables (Table Columns):
+Q1 Q2 Q3
+Session Variables (SET):
+(none)
+Dataset opened: tests/data/prefix_blank_header.csv
+Permanent Variables (Table Columns):
+A COL2$ C
+Session Variables (SET):
+(none)
+Dataset opened: tests/data/prefix_blank_header.csv
+Permanent Variables (Table Columns):
+A F2$ C
+Session Variables (SET):
+(none)
+Dataset opened: tests/data/prefix_blank_header.xlsx
+Permanent Variables (Table Columns):
+A F2$ C
+Session Variables (SET):
+(none)
+Dataset opened: tests/data/prefix_blank_header.ods
+Permanent Variables (Table Columns):
+A F2$ C
+Session Variables (SET):
+(none)
+1.00000 x 3.00000
+2.00000 y 4.00000
+RUN complete. 2 records and 3 variables processed.

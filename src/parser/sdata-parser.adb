@@ -95,6 +95,26 @@ package body SData.Parser is
       end if;
    end Require_Dlm;
 
+   --  USE /PREFIX= (ADR-088): the value, an unquoted name or a quoted
+   --  string, must be a letter or _ followed by letters, digits or _, so
+   --  every generated name (<prefix>1, <prefix>2, ...) can be typed bare.
+   function Require_Prefix (Val_Tok : Token) return String is
+      V  : constant String := Val_Tok.Text (1 .. Val_Tok.Length);
+      OK : Boolean := V'Length in 1 .. Max_Prefix_Len
+                      and then (V (V'First) in 'A' .. 'Z' | 'a' .. 'z' | '_');
+   begin
+      for C of V loop
+         OK := OK and then C in 'A' .. 'Z' | 'a' .. 'z' | '0' .. '9' | '_';
+      end loop;
+      if not OK or else Val_Tok.Kind = Token_Quoted_Identifier then
+         raise Script_Error with
+            "/PREFIX= must be a name of at most" & Max_Prefix_Len'Image
+            & " characters: a letter or _ followed by letters, digits"
+            & " or _ at line" & Val_Tok.Line'Image;
+      end if;
+      return V;
+   end Require_Prefix;
+
    --  Join the tokens of a hyphenated character-set name ("ISO", "-", "8859",
    --  "-", "1"; or "UTF", "-", "16" and a bare LE/BE) into one string.  First
    --  has already been consumed.
@@ -1302,6 +1322,22 @@ package body SData.Parser is
                         Opts.Types_Len := Canon'Length;
                      end;
 
+                  elsif Key_Up = "PREFIX" then
+                     --  ADR-088: USE only, like TYPES= -- an output target's
+                     --  column names come from the table.
+                     if not Allow_USE_Only then
+                        raise Script_Error with
+                           "PREFIX= not allowed in SAVE spec options at line"
+                           & Key_Tok.Line'Image;
+                     end if;
+                     declare
+                        P : constant String :=
+                           Require_Prefix (Get_Next_Token (Ctx.Lex_Ctx));
+                     begin
+                        Opts.Prefix_Val (1 .. P'Length) := P;
+                        Opts.Prefix_Len := P'Length;
+                     end;
+
                   elsif Key_Up = "MISSING" then
                      --  ADR-083: legal as a per-dataset/per-target paren
                      --  option for BOTH USE and SAVE, same as DLM/CHARSET/
@@ -1529,6 +1565,20 @@ package body SData.Parser is
                begin
                   Opts.Types_Val (1 .. Canon'Length) := Canon;
                   Opts.Types_Len := Canon'Length;
+               end;
+
+            elsif Flag_Name = "PREFIX" then
+               --  ADR-088: USE only, matching TYPES= above.
+               if not Allow_USE_Only then
+                  raise Script_Error with
+                     "PREFIX= not allowed in " & Context_Name &
+                     " slash-options at line" & Flag_Tok.Line'Image;
+               end if;
+               declare
+                  P : constant String := Require_Prefix (Val_Tok);
+               begin
+                  Opts.Prefix_Val (1 .. P'Length) := P;
+                  Opts.Prefix_Len := P'Length;
                end;
 
             elsif Flag_Name = "MISSING" then
@@ -1885,6 +1935,9 @@ package body SData.Parser is
                Stmt.Types_Len        := Spec.Opts.Types_Len;
                Stmt.Types_Val (1 .. Spec.Opts.Types_Len) :=
                   Spec.Opts.Types_Val (1 .. Spec.Opts.Types_Len);
+               Stmt.Prefix_Len       := Spec.Opts.Prefix_Len;
+               Stmt.Prefix_Val (1 .. Spec.Opts.Prefix_Len) :=
+                  Spec.Opts.Prefix_Val (1 .. Spec.Opts.Prefix_Len);
 
                --  Sheet name.
                Stmt.Sheet_Name_Len := Spec.Opts.Sheet_Name_Len;
