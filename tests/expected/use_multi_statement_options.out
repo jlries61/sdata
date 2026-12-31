@@ -1,0 +1,39 @@
+Dataset opened: tests/data/stmtdef_h1.csv
+Dataset opened: tests/data/stmtdef_h2.csv
+Obs       A1       A2       B1       B2
+---------------------------------------
+  1  1.00000  2.00000  5.00000  6.00000
+  2  3.00000  4.00000  7.00000  8.00000
+---------------------------------------
+Dataset opened: tests/data/stmtdef_a.csv
+Dataset opened: tests/data/stmtdef_h2.csv
+Obs        K         V     COL1     COL2
+----------------------------------------
+  1  1.00000  -9.00000        .        .
+  2  2.00000   5.00000        .        .
+  3        .         .  5.00000  6.00000
+  4        .         .  7.00000  8.00000
+----------------------------------------
+Note: "tests/data/stmtdef_a.csv": 1 value(s) matched a declared MISSING token
+Dataset opened: tests/data/stmtdef_a.csv
+Note: "tests/data/stmtdef_b.csv": 1 value(s) matched a declared MISSING token
+Dataset opened: tests/data/stmtdef_b.csv
+Obs        K        V        W
+------------------------------
+  1  1.00000        .        .
+  2  2.00000  5.00000  6.00000
+------------------------------
+Dataset opened: tests/data/stmtdef_h1.csv
+Dataset opened: tests/data/stmtdef_h2.csv
+Obs     COL1     COL2
+---------------------
+  1  1.00000  2.00000
+  2  3.00000  4.00000
+  3  7.00000  8.00000
+---------------------
+Dataset opened: tests/data/stmtdef_h1.csv
+Obs     COL2
+------------
+  1  2.00000
+  2  4.00000
+------------

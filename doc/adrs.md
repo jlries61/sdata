@@ -100,6 +100,7 @@ that might relitigate a settled question.
 | ADR-088 | USE `/PREFIX=` chooses the prefix of the `COLn` names given to columns with no header name | 2026-12-29 | Accepted |
 | ADR-089 | A TABLES request may be an array name or a dash range, giving one table per variable | 2026-12-30 | Accepted (point 1 superseded by ADR-090) |
 | ADR-090 | An array or range inside a TABLES crossing stands for every combination | 2026-12-30 | Accepted |
+| ADR-091 | USE statement-level options are defaults for every dataset; a per-dataset option overrides | 2026-12-30 | Accepted |
 
 ---
 
@@ -3857,3 +3858,29 @@ the leftmost factor varying slowest (user decision, 2026-12-30): with `ARR` = A 
 **Consequences.** design.md's TABLES row, HELP TABLES and the man page describe crossings of arrays
 and ranges. The tests that checked the old "cannot be crossed" errors (including F36's
 `tables_range_cross_rejected`) are replaced by one that checks the tables those forms now produce.
+
+### ADR-091: USE statement-level options are defaults for every dataset; a per-dataset option overrides
+
+**Date:** 2026-12-30 | **Status:** Accepted
+
+**Context.** A USE slash option other than the merge modes (`/HEADER=`, `/PREFIX=`, `/MISSING=` …)
+was accepted only with a single dataset that had no `(…)` options block:
+`USE "a.csv", "b.csv" /HEADER=NO` failed with "/HEADER is only allowed with a single dataset and no
+per-dataset paren options", so every merged input had to repeat the option in its own parentheses
+(sdata#144). The parser wrote slash options straight into the first dataset's options, which is why
+it could not allow more.
+
+**Decision.** Every USE slash option other than `/BY=`, `/INTERLEAVE`, `/JOIN` and `/APPEND` is a
+default for every dataset in the statement: it fills each option that the dataset's own parentheses
+(or, for `/SHEET=`, its bracketed sheet name) leave unset, and a per-dataset value wins (user
+decision, 2026-12-30). The rule is the same for one dataset, which may now combine its parentheses
+with slash options.
+
+1. NSCAN=, SKIP= and MAXROWS= accept 0, so the options record gains a "specified" flag for each;
+   a per-dataset `SKIP=0` overrides a statement-level `/SKIP=1`.
+2. Only the parser changes: it collects the slash options into a separate record and merges it
+   into each dataset's options after the statement is read. The interpreter already passes each
+   dataset its own options. SAVE's multi-target rule is unchanged.
+
+**Consequences.** design.md's USE row, HELP USE and the man page describe the rule. Scripts that
+worked before behave the same; scripts that were refused now run.

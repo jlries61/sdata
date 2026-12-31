@@ -396,9 +396,28 @@ brackets immediately after the filename (e.g.\&
 .BR """sales.xlsx[Q1]""" ).
 If omitted, the first sheet is used.
 .PP
-When a single \fIspec\fR is given the existing slash-option syntax is also
-accepted on the command line (e.g.\&
-.BR "USE foo.csv /HEADER=NO" ).
+The slash options other than the merge modes
+.RB ( /FMT= ,
+.BR /HEADER= ,
+.BR /DLM= ,
+.BR /CHARSET= ,
+.BR /SHEET= ,
+.BR /NSCAN= ,
+.BR /SKIP= ,
+.BR /MAXROWS= ,
+.BR /MISSING= ,
+.BR /TYPES= ,
+.BR /PREFIX= )
+are defaults for every \fIspec\fR in the statement: each applies to every
+\fIspec\fR whose own parenthesis block (or bracketed sheet name, for
+.BR /SHEET= )
+does not give that option, and the \fIspec\fR's own value wins
+(e.g.\& \fBUSE "a.csv", "b.csv" (HEADER=YES) /HEADER=NO\fR
+reads
+.B a.csv
+without a header and
+.B b.csv
+with one).
 .PP
 \fBMerge modes\fR (when two or more specs are given):
 .RS
