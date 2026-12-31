@@ -98,6 +98,7 @@ that might relitigate a settled question.
 | ADR-086 | NAMES shows a name in backticks when it could not be typed bare | 2026-12-29 | Accepted |
 | ADR-087 | `/FMT=MSEXCEL` is accepted as an alias of OOXML, as design.md always specified | 2026-12-29 | Accepted |
 | ADR-088 | USE `/PREFIX=` chooses the prefix of the `COLn` names given to columns with no header name | 2026-12-29 | Accepted |
+| ADR-089 | A TABLES request may be an array name or a dash range, giving one table per variable | 2026-12-30 | Accepted |
 
 ---
 
@@ -3802,3 +3803,28 @@ parentheses, wherever `/TYPES=` is accepted (user decision, 2026-12-29). Such a 
 **Consequences.** sdata-core threads `Column_Prefix` (default `"COL"`) through `Execute_USE`,
 `Open_Input` and the CSV, ODF and OOXML readers (sdata-core ADR-0032), so data-vandal is unchanged
 and its parser does not gain the option. Existing outputs are unchanged.
+
+### ADR-089: A TABLES request may be an array name or a dash range, giving one table per variable
+
+**Date:** 2026-12-30 | **Status:** Accepted
+
+**Context.** A TABLES request was variable names joined by `*`, plus (since F36) a colon range
+standing alone. An array name was looked up as a column ("unknown variable 'char$'") and a dash
+range was a syntax error, although STATS expands an array name and design.md says virtual arrays
+"may be referenced in exactly the same ways as actual arrays". Found by the user on real data:
+`ARRAY char$ A$-Z$` then `TABLES char$ /LIST /MISSING`.
+
+**Decision.** A request that is one array name (virtual or `DIM`) or one dash range stands for one
+one-way request per variable: the array's members in order, or the columns from one end of the range
+to the other in table order. Both are resolved when TABLES runs, against the table and arrays as they
+are then. Options apply to each table.
+
+1. An array or range inside a crossing (`ARR*Y`, `A-C*Y`, `Y*X1:X3`) is an error for now. The
+   user wants it to mean every combination, as SAS's `(A B C)*Y` does, and that is the planned
+   next step; rejecting it now keeps that extension compatible.
+2. `/SAVE=` still takes exactly one table. The parser counts requests as written; an array or dash
+   range that expands to more than one variable is refused when TABLES runs, before any output.
+
+**Consequences.** design.md's TABLES row and range list, HELP TABLES and the man page describe the
+new request forms. The parser keeps a dash range as a range; the executor expands requests into a
+private list it frees afterwards, leaving the AST untouched. Existing scripts behave as before.

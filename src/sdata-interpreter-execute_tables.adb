@@ -1,3 +1,5 @@
+with Ada.Unchecked_Deallocation;
+
 separate (SData.Interpreter)
 procedure Execute_Tables (Stmt : Statement_Access) is
    package Values renames SData_Core.Values;
@@ -1580,10 +1582,132 @@ procedure Execute_Tables (Stmt : Statement_Access) is
       end if;
    end Render_Request;
 
+   --  ---- request expansion (ADR-089) ----
+   --  The requests as run.  A request that is one array name or one dash
+   --  range (A-C) becomes one one-way request per variable, in order; a
+   --  colon range was already expanded by the parser.  An array inside a
+   --  crossing (ARR*Y) is an error for now (the parser rejects a range
+   --  there).  Every node of the result is allocated here, so
+   --  Free_Requests can release all of it without touching the AST.
+   procedure Free_Var is new Ada.Unchecked_Deallocation
+     (Variable_List_Node, Variable_List);
+   procedure Free_Req is new Ada.Unchecked_Deallocation
+     (Table_Request_Node, Table_Request);
+
+   procedure Free_Requests (First : in out Table_Request) is
+      R : Table_Request := First;
+   begin
+      while R /= null loop
+         declare
+            Next_R : constant Table_Request := R.Next;
+            V      : Variable_List := R.Vars;
+         begin
+            while V /= null loop
+               declare
+                  Next_V : constant Variable_List := V.Next;
+               begin
+                  Free_Var (V);
+                  V := Next_V;
+               end;
+            end loop;
+            Free_Req (R);
+            R := Next_R;
+         end;
+      end loop;
+      First := null;
+   end Free_Requests;
+
+   function Expand_Requests (First : Table_Request) return Table_Request is
+      Head, Tail : Table_Request := null;
+
+      function Name_Of (V : Variable_List) return String is
+        (V.Var.Start_Name (1 .. V.Var.Start_Len));
+
+      function Var_Node (Name : String) return Variable_List is
+         V : constant Variable_List := new Variable_List_Node;
+      begin
+         if Name'Length > Max_Name_Len then
+            raise SData_Core.Script_Error with
+              "TABLES: variable name too long: '" & Name & "'";
+         end if;
+         V.Var.Start_Name (1 .. Name'Length) := Name;
+         V.Var.Start_Len := Name'Length;
+         V.Var.End_Len := 0;
+         return V;
+      end Var_Node;
+
+      procedure Append (Vars : Variable_List) is
+         R : constant Table_Request := new Table_Request_Node;
+      begin
+         R.Vars := Vars;
+         if Head = null then Head := R; else Tail.Next := R; end if;
+         Tail := R;
+      end Append;
+
+      Req : Table_Request := First;
+   begin
+      while Req /= null loop
+         if Req.Vars.Next = null and then Req.Vars.Var.Is_Range then
+            for N of Expand_Var_List (Req.Vars) loop
+               Append (Var_Node (To_String (N)));
+            end loop;
+         elsif Req.Vars.Next = null
+           and then SData_Core.Variables.Has_Array (Name_Of (Req.Vars))
+         then
+            for N of SData_Core.Variables.Expand_Array_Names
+                       (To_Upper (Name_Of (Req.Vars)))
+            loop
+               Append (Var_Node (To_String (N)));
+            end loop;
+         else
+            declare
+               V          : Variable_List := Req.Vars;
+               Copy_First : Variable_List := null;
+               Copy_Last  : Variable_List := null;
+            begin
+               while V /= null loop
+                  if SData_Core.Variables.Has_Array (Name_Of (V)) then
+                     raise SData_Core.Script_Error with
+                       "TABLES: the array " & Name_Of (V)
+                       & " cannot be crossed with '*'";
+                  end if;
+                  declare
+                     C : constant Variable_List := Var_Node (Name_Of (V));
+                  begin
+                     if Copy_First = null then Copy_First := C;
+                     else Copy_Last.Next := C; end if;
+                     Copy_Last := C;
+                  end;
+                  V := V.Next;
+               end loop;
+               Append (Copy_First);
+            end;
+         end if;
+         Req := Req.Next;
+      end loop;
+      return Head;
+   exception
+      when others =>
+         Free_Requests (Head);
+         raise;
+   end Expand_Requests;
+
+   Reqs : Table_Request := null;
+
 begin
    if Pending_Deferred > 0 then
       raise SData_Core.Script_Error with
         "TABLES: pending program statements exist; issue RUN or NEW first";
+   end if;
+
+   Reqs := Expand_Requests (Stmt.Requests);
+
+   --  /SAVE takes exactly one table.  The parser counts the requests as
+   --  written; an array or dash range is only counted here, once expanded.
+   if Save_Active and then Reqs /= null and then Reqs.Next /= null then
+      raise SData_Core.Script_Error with
+        "TABLES: /SAVE requires exactly one table, but the request expands"
+        & " to more than one variable";
    end if;
 
    --  Validate every crossing variable up front -- before any output -- so a
@@ -1592,7 +1716,7 @@ begin
    --  Phase-1 unknown-variable check; the render path only ever uses Start_Name,
    --  so that is what we verify.
    declare
-      Req : Table_Request := Stmt.Requests;
+      Req : Table_Request := Reqs;
    begin
       while Req /= null loop
          declare
@@ -1619,9 +1743,9 @@ begin
    --  group loop, so every group's rows accumulate into the same table
    --  (matching STATS/AGGREGATE's own "one combined output table" BY
    --  convention) -- Stmt.Table_Save_Len > 0 implies exactly one request
-   --  (parser-enforced), so Stmt.Requests names it unambiguously.
+   --  (checked above, after expansion), so Reqs names it unambiguously.
    if Save_Active then
-      Init_Save_Schema (Stmt.Requests);
+      Init_Save_Schema (Reqs);
    end if;
 
    --  Group_Boundaries rebuilds the SELECT filter map internally, so an active
@@ -1647,7 +1771,7 @@ begin
             Put_By_Header (G.First_Element);
          end if;
          declare
-            Req : Table_Request := Stmt.Requests;
+            Req : Table_Request := Reqs;
          begin
             while Req /= null loop
                Gather_Request_Columns (Req);
@@ -1725,5 +1849,10 @@ begin
       end;
    end if;
 
+   Free_Requests (Reqs);
    IO.Put_Line ("TABLES complete.");
+exception
+   when others =>
+      Free_Requests (Reqs);
+      raise;
 end Execute_Tables;

@@ -1,0 +1,109 @@
+Dataset opened: tests/data/tables_array.csv
+Frequency table for VISIT TYPE$
+
+VISIT TYPE$  Frequency    Percent
+---------------------------------
+new                  2   50.00000
+repeat               2   50.00000
+Total                4  100.00000
+---------------------------------
+
+Frequency table for BROWSER$
+
+BROWSER$  Frequency    Percent
+------------------------------
+ff                3   75.00000
+ie                1   25.00000
+Total             4  100.00000
+------------------------------
+
+Frequency table for US STATE$
+
+US STATE$  Frequency    Percent
+-------------------------------
+.                  1   25.00000
+ID                 1   25.00000
+UT                 2   50.00000
+Total              4  100.00000
+-------------------------------
+
+Frequency table for EMAIL$
+
+EMAIL$  Frequency    Percent
+----------------------------
+n               2   50.00000
+y               2   50.00000
+Total           4  100.00000
+----------------------------
+
+TABLES complete.
+Frequency table for BROWSER$
+
+BROWSER$  Frequency    Percent  Cum_Freq  Cum_Percent
+-----------------------------------------------------
+ff                3   75.00000         3     75.00000
+ie                1   25.00000         4    100.00000
+Total             4  100.00000                       
+-----------------------------------------------------
+
+Frequency table for US STATE$
+
+US STATE$  Frequency    Percent  Cum_Freq  Cum_Percent
+------------------------------------------------------
+ID                 1   33.33333         1     33.33333
+UT                 2   66.66667         3    100.00000
+Total              3  100.00000                       
+------------------------------------------------------
+
+Frequency Missing = 1
+
+Frequency table for N
+
+N        Frequency    Percent  Cum_Freq  Cum_Percent
+----------------------------------------------------
+1.00000          1   25.00000         1     25.00000
+2.00000          1   25.00000         2     50.00000
+3.00000          1   25.00000         3     75.00000
+4.00000          1   25.00000         4    100.00000
+Total            4  100.00000                       
+----------------------------------------------------
+
+TABLES complete.
+Dataset opened: tests/data/tables_array.csv
+RUN complete. 4 records and 3 variables processed.
+Frequency table for X(1)
+
+X(1)   Frequency  Cum_Freq
+--------------------------
+0              2         2
+1              2         4
+Total          4          
+--------------------------
+
+Frequency table for X(2)
+
+X(2)   Frequency  Cum_Freq
+--------------------------
+0              3         3
+1              1         4
+Total          4          
+--------------------------
+
+TABLES complete.
+Frequency table for N
+
+N        Frequency    Percent  Cum_Freq  Cum_Percent
+----------------------------------------------------
+1.00000          1   25.00000         1     25.00000
+2.00000          1   25.00000         2     50.00000
+3.00000          1   25.00000         3     75.00000
+4.00000          1   25.00000         4    100.00000
+Total            4  100.00000                       
+----------------------------------------------------
+
+TABLES complete.
+N,FREQUENCY,PERCENT,CUM_FREQ,CUM_PERCENT
+1,1,25,1,25
+2,1,25,2,50
+3,1,25,3,75
+4,1,25,4,100

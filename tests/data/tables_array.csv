@@ -1,0 +1,5 @@
+Visit Type$,Browser$,US State$,N,Email$
+new,ff,UT,1,y
+new,ie,ID,2,n
+repeat,ff,UT,3,y
+repeat,ff,,4,n
