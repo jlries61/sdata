@@ -453,9 +453,11 @@ package body SData.Help is
       Put_Line ("                 [/DLM=dlm] [/DECIMALS=n] [/CHISQFILE=filename]]");
       Put_Line ("Print frequency and crosstabulation reports (SAS PROC FREQ analogue).");
       Put_Line ("A request is one variable (one-way table) or variables joined by '*'");
-      Put_Line ("(A*B two-way; A*B*C multiway). Multiple requests per statement are");
-      Put_Line ("allowed; options apply to all requests. Print-only: the data table,");
-      Put_Line ("SELECT, and BY are left unchanged.");
+      Put_Line ("(A*B two-way; A*B*C multiway). A request may also be one array name");
+      Put_Line ("or one range (A-C or X1:X3) on its own: one one-way table per variable.");
+      Put_Line ("An array or range inside a crossing is an error. Multiple requests per");
+      Put_Line ("statement are allowed; options apply to all requests. Print-only: the");
+      Put_Line ("data table, SELECT, and BY are left unchanged.");
       Put_Line ("  /CHISQ      chi-square family (Pearson, likelihood-ratio, Mantel-");
       Put_Line ("              Haenszel, continuity-adjusted for 2x2) plus phi,");
       Put_Line ("              contingency coefficient, Cramer's V. One-way: equal-");
@@ -468,7 +470,9 @@ package body SData.Help is
       Put_Line ("  /NOPERCENT  suppress the overall cell percent.");
       Put_Line ("  /SAVE=file  write the crosstab to an external dataset -- a direct,");
       Put_Line ("              one-shot write unrelated to the SAVE command; does not");
-      Put_Line ("              touch the internal table. Requires exactly one request.");
+      Put_Line ("              touch the internal table. Requires exactly one table:");
+      Put_Line ("              one request, and an array or range there must name");
+      Put_Line ("              a single variable.");
       Put_Line ("              One row per observed combination: BY vars (if any),");
       Put_Line ("              the request's variable(s), Frequency, Percent, Cum_Freq,");
       Put_Line ("              Cum_Percent (/NOCUM//NOPERCENT drop the same columns");

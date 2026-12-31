@@ -2791,8 +2791,9 @@ package body SData.Parser is
    -- Parse_TABLES --
    ------------------
    --  Parses "TABLES request [request ...] [/option ...]".
-   --  A request is: ident (* ident)*.  Requests repeat until '/' or end of
-   --  statement.  Then the slash-option loop handles /CHISQ /MISSING /LIST
+   --  A request is: ident (* ident)*, or one range (A-C or X1:X3) standing
+   --  alone.  An array name standing alone is expanded when TABLES runs
+   --  (ADR-089).  Requests repeat until '/' or end of statement.  Then the slash-option loop handles /CHISQ /MISSING /LIST
    --  /NOCUM /NOPERCENT /ORDER=FREQ|INTERNAL.
    --  Parse-time errors:
    --    #1  no request before first '/' or end of statement
@@ -2898,10 +2899,28 @@ package body SData.Parser is
                      end loop;
                   end;
                end;
-               if Peek_Next_Token (Ctx.Lex_Ctx).Kind = Token_Star then
-                  raise Script_Error with
-                     "TABLES: a variable range cannot be crossed with '*'";
-               end if;
+            --  A dash range (A-C, table order) is kept as a range and
+            --  expanded when TABLES runs, against the table as it is then
+            --  (ADR-089); so is an array name, which needs no syntax here.
+            elsif Peek_Next_Token (Ctx.Lex_Ctx).Kind = Token_Minus then
+               declare
+                  Discard : constant Token := Get_Next_Token (Ctx.Lex_Ctx);
+                  pragma Unreferenced (Discard);
+                  End_T   : constant Token := Get_Next_Token (Ctx.Lex_Ctx);
+               begin
+                  if not Is_Identifier_Token (End_T) then
+                     raise Script_Error with
+                        "TABLES: expected a variable name after '-' in a range";
+                  end if;
+                  V1.Var.Is_Range := True;
+                  V1.Var.End_Name (1 .. End_T.Length) := Identifier_Text (End_T);
+                  V1.Var.End_Len := End_T.Length;
+                  Is_Range := True;
+               end;
+            end if;
+            if Is_Range and then Peek_Next_Token (Ctx.Lex_Ctx).Kind = Token_Star then
+               raise Script_Error with
+                  "TABLES: a variable range cannot be crossed with '*'";
             end if;
             --  crossing: * ident ...
             Skip_Continuation_Comma (Ctx);
@@ -2918,6 +2937,10 @@ package body SData.Parser is
                      if not Is_Identifier_Token (T2) then
                         raise Script_Error with
                           "TABLES: expected a variable name after '*'";
+                     end if;
+                     if Peek_Next_Token (Ctx.Lex_Ctx).Kind in Token_Minus | Token_Colon then
+                        raise Script_Error with
+                          "TABLES: a variable range cannot be crossed with '*'";
                      end if;
                      VL.Next := New_Var (T2);
                      VL := VL.Next;
