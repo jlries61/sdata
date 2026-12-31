@@ -34,6 +34,14 @@ package SData.AST is
    type Variable_List_Node is record
       Var  : Variable_Range;
       Next : Variable_List;
+      --  TABLES factors only (ADR-092).  Members non-null: a parenthesised
+      --  group "(a b ...)", whose items are Members (Var unused).
+      --  Is_Element: "NAME(Elem_Lo)" or "NAME(Elem_Lo:Elem_Hi)", elements
+      --  of the array named in Var.Start_Name.
+      Members    : Variable_List := null;
+      Is_Element : Boolean := False;
+      Elem_Lo    : Integer := 0;
+      Elem_Hi    : Integer := 0;
    end record;
 
    --  Linked list of table crossing requests for the TABLES command.

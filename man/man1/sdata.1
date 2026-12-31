@@ -1199,6 +1199,28 @@ slowest (with array
 .B ARR*Y
 is
 .BR "A*Y B*Y" ).
+An array element
+.B X(2)
+or element range
+.B X(2:3)
+(integer literals, in the array's own subscripts) names those elements.
+A group in parentheses stands for its members in order:
+.B A*(B C)
+is
+.BR "A*B A*C" ,
+and
+.B (A B)*(C D)
+gives four tables.
+A group may hold names, ranges, array names and elements, but not another
+group or
+.BR * .
+After a name,
+.B (
+followed by a number is a subscript and
+.B (
+followed by a name starts a group, so
+.B TABLES X (A B)*C
+is two requests.
 Multiple requests may appear in one statement; all options apply to every request.
 .B TABLES
 is print\-only: the data table,

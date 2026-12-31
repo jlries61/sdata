@@ -2838,15 +2838,100 @@ package body SData.Parser is
       end loop;
    end Parse_STATS;
 
-   ------------------------
-   -- Parse_Table_Factor --
-   ------------------------
-   --  One factor of a TABLES request: a name, a dash range (A-C, table
-   --  order) or a colon range (X1:X3, numeric order).  Ranges are kept as
+   --  True when the next two tokens are '(' and then a number or '-': after
+   --  a name in a TABLES request that is a subscript, NAME(i) or NAME(i:j);
+   --  '(' followed by a name starts a group instead (ADR-092).  Looks ahead
+   --  on a copy of the lexer state, which it then puts back.
+   function Next_Is_Subscript (Ctx : in out Parser_Context) return Boolean is
+      Saved  : constant SData.Lexer.Lexer_Context := Ctx.Lex_Ctx;
+      Result : Boolean := False;
+   begin
+      if Peek_Next_Token (Ctx.Lex_Ctx).Kind = Token_Left_Paren then
+         declare
+            Discard : constant Token := Get_Next_Token (Ctx.Lex_Ctx);
+            pragma Unreferenced (Discard);
+         begin
+            Result := Peek_Next_Token (Ctx.Lex_Ctx).Kind
+                        in Token_Numeric_Literal | Token_Minus;
+         end;
+      end if;
+      Ctx.Lex_Ctx := Saved;
+      return Result;
+   exception
+      when others =>
+         Ctx.Lex_Ctx := Saved;
+         return False;
+   end Next_Is_Subscript;
+
+   --  "(i)" or "(i:j)" after an array name in a TABLES request: integer
+   --  literals, each with an optional leading '-' (DIM's custom bounds).
+   procedure Parse_Table_Subscript (Ctx : in out Parser_Context; N : Variable_List) is
+      --  Integer'Image without the leading blank of a non-negative value.
+      function Img (V : Integer) return String is
+        (if V < 0 then V'Image else V'Image (V'Image'First + 1 .. V'Image'Last));
+      function Bound return Integer is
+         Neg : Boolean := False;
+         T   : Token := Get_Next_Token (Ctx.Lex_Ctx);
+      begin
+         if T.Kind = Token_Minus then
+            Neg := True;
+            T := Get_Next_Token (Ctx.Lex_Ctx);
+         end if;
+         if T.Kind /= Token_Numeric_Literal then
+            raise Script_Error with
+              "TABLES: expected an integer subscript after "
+              & N.Var.Start_Name (1 .. N.Var.Start_Len) & "(";
+         end if;
+         declare
+            V : constant Integer := Integer'Value (Identifier_Text (T));
+         begin
+            return (if Neg then -V else V);
+         end;
+      exception
+         when Constraint_Error =>
+            raise Script_Error with
+              "TABLES: subscript " & Identifier_Text (T) & " of "
+              & N.Var.Start_Name (1 .. N.Var.Start_Len)
+              & " is not an integer";
+      end Bound;
+      Discard : constant Token := Get_Next_Token (Ctx.Lex_Ctx);  --  '('
+      pragma Unreferenced (Discard);
+   begin
+      N.Is_Element := True;
+      N.Elem_Lo := Bound;
+      N.Elem_Hi := N.Elem_Lo;
+      if Peek_Next_Token (Ctx.Lex_Ctx).Kind = Token_Colon then
+         declare
+            Colon : constant Token := Get_Next_Token (Ctx.Lex_Ctx);
+            pragma Unreferenced (Colon);
+         begin
+            N.Elem_Hi := Bound;
+         end;
+      end if;
+      if Get_Next_Token (Ctx.Lex_Ctx).Kind /= Token_Right_Paren then
+         raise Script_Error with
+           "TABLES: expected ')' after the subscript of "
+           & N.Var.Start_Name (1 .. N.Var.Start_Len);
+      end if;
+      if N.Elem_Lo > N.Elem_Hi then
+         raise Script_Error with
+           "TABLES: invalid element range "
+           & N.Var.Start_Name (1 .. N.Var.Start_Len) & "("
+           & Img (N.Elem_Lo) & ":" & Img (N.Elem_Hi)
+           & ") (the first subscript is larger)";
+      end if;
+   end Parse_Table_Subscript;
+
+   ----------------------
+   -- Parse_Table_Item --
+   ----------------------
+   --  One item of a TABLES request, outside or inside a group: a name, a
+   --  dash range (A-C, table order), a colon range (X1:X3, numeric order)
+   --  or an array element NAME(i) / NAME(i:j) (ADR-092).  Ranges are kept as
    --  ranges and expanded when TABLES runs, against the table as it is then
    --  (ADR-089); an array name needs no syntax here.  A colon range is
    --  checked now, so a malformed one is a parse error (F36).
-   function Parse_Table_Factor (Ctx : in out Parser_Context) return Variable_List is
+   function Parse_Table_Item (Ctx : in out Parser_Context) return Variable_List is
       T : constant Token := Get_Next_Token (Ctx.Lex_Ctx);
       N : constant Variable_List := new Variable_List_Node;
       Name : constant String := Identifier_Text (T);
@@ -2854,6 +2939,10 @@ package body SData.Parser is
       N.Var.Start_Name (1 .. Name'Length) := Name;
       N.Var.Start_Len := Name'Length;
       N.Var.End_Len := 0;
+      if Next_Is_Subscript (Ctx) then
+         Parse_Table_Subscript (Ctx, N);
+         return N;
+      end if;
       if Peek_Next_Token (Ctx.Lex_Ctx).Kind not in Token_Colon | Token_Minus then
          return N;
       end if;
@@ -2904,6 +2993,64 @@ package body SData.Parser is
          N.Var.End_Len := Hi_S'Length;
       end;
       return N;
+   end Parse_Table_Item;
+
+   ------------------------
+   -- Parse_Table_Factor --
+   ------------------------
+   --  One factor of a TABLES request: an item (Parse_Table_Item) or a
+   --  parenthesised group of items, "(a b-d x1:x3 arr x(2))", standing for
+   --  its items' variables in order (ADR-092).  Groups do not nest and do
+   --  not contain '*' (user decision, 2026-12-30); an empty group is an
+   --  error.  Continuation commas may fall between items.
+   function Parse_Table_Factor (Ctx : in out Parser_Context) return Variable_List is
+   begin
+      if Peek_Next_Token (Ctx.Lex_Ctx).Kind /= Token_Left_Paren then
+         return Parse_Table_Item (Ctx);
+      end if;
+      declare
+         Discard : constant Token := Get_Next_Token (Ctx.Lex_Ctx);  --  '('
+         pragma Unreferenced (Discard);
+         G    : constant Variable_List := new Variable_List_Node;
+         Last : Variable_List := null;
+      begin
+         G.Var.Start_Len := 0;
+         G.Var.End_Len := 0;
+         loop
+            Skip_Continuation_Comma (Ctx);
+            declare
+               P : constant Token := Peek_Next_Token (Ctx.Lex_Ctx);
+            begin
+               exit when P.Kind = Token_Right_Paren;
+               if Is_Identifier_Token (P) then
+                  declare
+                     Item : constant Variable_List := Parse_Table_Item (Ctx);
+                  begin
+                     if Last = null then G.Members := Item; else Last.Next := Item; end if;
+                     Last := Item;
+                  end;
+               elsif P.Kind = Token_Left_Paren then
+                  raise Script_Error with "TABLES: groups cannot be nested";
+               elsif P.Kind = Token_Star then
+                  raise Script_Error with
+                    "TABLES: a group cannot contain '*' (cross the group instead)";
+               else
+                  raise Script_Error with
+                    "TABLES: expected a variable name or ')' in a group";
+               end if;
+            end;
+         end loop;
+         declare
+            Close : constant Token := Get_Next_Token (Ctx.Lex_Ctx);  --  ')'
+            pragma Unreferenced (Close);
+         begin
+            null;
+         end;
+         if G.Members = null then
+            raise Script_Error with "TABLES: empty group '()'";
+         end if;
+         return G;
+      end;
    end Parse_Table_Factor;
 
    ------------------
@@ -2911,9 +3058,10 @@ package body SData.Parser is
    ------------------
    --  Parses "TABLES request [request ...] [/option ...]".
    --  A request is: factor (* factor)*, where a factor is a name, a dash
-   --  range (A-C) or a colon range (X1:X3).  Ranges and array names are
-   --  expanded when TABLES runs, crossing every combination (ADR-089,
-   --  ADR-090).  Requests repeat until '/' or end of statement.  Then the
+   --  range (A-C), a colon range (X1:X3), an array element X(i) / X(i:j) or
+   --  a parenthesised group of those (ADR-092).  Ranges, array names,
+   --  elements and groups are expanded when TABLES runs, crossing every
+   --  combination (ADR-089, ADR-090).  Requests repeat until '/' or end of statement.  Then the
    --  slash-option loop handles /CHISQ /MISSING /LIST /NOCUM /NOPERCENT
    --  /ORDER=FREQ|INTERNAL.
    --  Parse-time errors:
@@ -2936,7 +3084,8 @@ package body SData.Parser is
       --  One or more requests, each: factor (* factor)*
       loop
          Skip_Continuation_Comma (Ctx);
-         exit when not Is_Identifier_Token (Peek_Next_Token (Ctx.Lex_Ctx));
+         exit when not Is_Identifier_Token (Peek_Next_Token (Ctx.Lex_Ctx))
+           and then Peek_Next_Token (Ctx.Lex_Ctx).Kind /= Token_Left_Paren;
          declare
             Req : constant Table_Request := new Table_Request_Node;
             VL  : Variable_List;
@@ -2952,9 +3101,11 @@ package body SData.Parser is
                   --  (e.g. "ID*,\n  SALARY") -- not just between complete
                   --  "*ident" pairs.
                   Skip_Continuation_Comma (Ctx);
-                  if not Is_Identifier_Token (Peek_Next_Token (Ctx.Lex_Ctx)) then
+                  if not Is_Identifier_Token (Peek_Next_Token (Ctx.Lex_Ctx))
+                    and then Peek_Next_Token (Ctx.Lex_Ctx).Kind /= Token_Left_Paren
+                  then
                      raise Script_Error with
-                       "TABLES: expected a variable name after '*'";
+                       "TABLES: expected a variable name or group after '*'";
                   end if;
                   VL.Next := Parse_Table_Factor (Ctx);
                   VL := VL.Next;

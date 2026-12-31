@@ -1634,16 +1634,48 @@ procedure Execute_Tables (Stmt : Statement_Access) is
          R.Start_Name (1 .. Name'Length) := Name;
          R.Start_Len := Name'Length;
          R.End_Len := 0;
-         return new Variable_List_Node'(Var => R, Next => null);
+         return new Variable_List_Node'(Var => R, Next => null, others => <>);
       end Var_Node;
 
       --  The variables one factor stands for.
       function Factor_Names (V : Variable_List) return Name_Vectors.Vector is
          Result : Name_Vectors.Vector;
       begin
-         if V.Var.Is_Range then
+         if V.Members /= null then
+            --  A group: its items' variables, in order (ADR-092).
             declare
-               One : Variable_List := new Variable_List_Node'(Var => V.Var, Next => null);
+               M : Variable_List := V.Members;
+            begin
+               while M /= null loop
+                  Result.Append (Factor_Names (M));
+                  M := M.Next;
+               end loop;
+            end;
+         elsif V.Is_Element then
+            --  NAME(i) or NAME(i:j): elements of an array (ADR-092).
+            declare
+               Arr : constant String := To_Upper (Name_Of (V));
+               Lo, Hi : Integer;
+            begin
+               if not SData_Core.Variables.Has_Array (Arr) then
+                  raise SData_Core.Script_Error with
+                    "TABLES: " & Name_Of (V) & " is not an array";
+               end if;
+               SData_Core.Variables.Get_Array_Bounds (Arr, Lo, Hi);
+               if V.Elem_Lo < Lo or else V.Elem_Hi > Hi then
+                  raise SData_Core.Script_Error with
+                    "TABLES: subscript out of range for " & Name_Of (V)
+                    & " (" & Trim (Lo'Image, Both) & " to "
+                    & Trim (Hi'Image, Both) & ")";
+               end if;
+               for I in V.Elem_Lo .. V.Elem_Hi loop
+                  Result.Append (To_Unbounded_String
+                    (SData_Core.Variables.Get_Array_Element_Column (Arr, I)));
+               end loop;
+            end;
+         elsif V.Var.Is_Range then
+            declare
+               One : Variable_List := new Variable_List_Node'(Var => V.Var, Next => null, others => <>);
             begin
                Result := Expand_Var_List (One);
                Free_Var (One);

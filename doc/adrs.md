@@ -101,6 +101,7 @@ that might relitigate a settled question.
 | ADR-089 | A TABLES request may be an array name or a dash range, giving one table per variable | 2026-12-30 | Accepted (point 1 superseded by ADR-090) |
 | ADR-090 | An array or range inside a TABLES crossing stands for every combination | 2026-12-30 | Accepted |
 | ADR-091 | USE statement-level options are defaults for every dataset; a per-dataset option overrides | 2026-12-30 | Accepted |
+| ADR-092 | A TABLES factor may be a parenthesised group or an array element | 2026-12-30 | Accepted |
 
 ---
 
@@ -3884,3 +3885,36 @@ with slash options.
 
 **Consequences.** design.md's USE row, HELP USE and the man page describe the rule. Scripts that
 worked before behave the same; scripts that were refused now run.
+
+
+### ADR-092: A TABLES factor may be a parenthesised group or an array element
+
+**Date:** 2026-12-30 | **Status:** Accepted
+
+**Context.** ADR-090 made an array or range in a TABLES crossing stand for every combination, but
+crossing one variable with a few others still needed an `ARRAY` first (sdata#157, SAS writes
+`A*(B C)`). Separately, a DIM element such as `X(1)` could not be named in a request at all: the
+parser read a factor as a bare name and stopped at the `(` (sdata#158). Both turn on what a `(`
+means in a request. Design: `doc/specs/2026-12-30-tables-groups-and-elements-design.md`.
+
+**Decision.**
+
+1. A factor may be a group, `( item item ... )`, whose items are names, dash or colon ranges, array
+   names and array elements. It stands for its items' variables, in order; a request still crosses
+   every combination, leftmost slowest (ADR-090). So `A*(B C)` is `A*B A*C` and `(A B)*(C D)` is
+   `A*C A*D B*C B*D`. A group may stand alone or on either side of `*`.
+2. Groups do not nest and do not contain `*` (user decision, 2026-12-30); an empty group and a
+   missing `)` are parse errors.
+3. `NAME(i)` and `NAME(i:j)`, with integer literals (an optional leading `-`), name element i, or
+   elements i through j, of the array NAME, virtual or DIM, by the array's own subscripts. `i > j`
+   is a parse error; NAME not being an array, or a subscript outside its bounds, is a run-time
+   error, raised before any output.
+4. After a name, `(` followed by a number or `-` is a subscript, and `(` followed by a name starts a
+   group, which begins the next request: `TABLES X (A B)*C` is two requests. Subscripts in TABLES
+   are literals only, so the rule is never ambiguous.
+5. `/SAVE=` still takes exactly one table (ADR-090 point 1); duplicate members are not checked.
+
+**Consequences.** The factor node (`Variable_List_Node`) gains `Members` and element bounds, used
+only by TABLES; the executor's factor expansion concatenates a group's members and looks elements
+up through the array registry. design.md's TABLES row, range list and element-range section, HELP
+TABLES and the man page describe the new forms. Existing scripts behave as before.

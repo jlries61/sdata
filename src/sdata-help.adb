@@ -460,9 +460,13 @@ package body SData.Help is
       Put_Line ("(A*B two-way; A*B*C multiway). Any variable may be an array name or a");
       Put_Line ("range (A-C or X1:X3): alone, one one-way table per variable; crossed,");
       Put_Line ("one table per combination, leftmost varying slowest (ARR*Y with ARR =");
-      Put_Line ("A B is A*Y B*Y). Multiple requests per statement are allowed; options");
-      Put_Line ("apply to all requests. Print-only: the data table, SELECT, and BY are");
-      Put_Line ("left unchanged.");
+      Put_Line ("A B is A*Y B*Y). An array element X(2) or element range X(2:3) names");
+      Put_Line ("those elements. A group in parentheses stands for its members in order:");
+      Put_Line ("A*(B C) is A*B A*C, and (A B)*(C D) is four tables. A group may hold");
+      Put_Line ("names, ranges, arrays and elements, but not another group or '*'.");
+      Put_Line ("Multiple requests per statement are allowed; options apply to all");
+      Put_Line ("requests. Print-only: the data table, SELECT, and BY are left");
+      Put_Line ("unchanged.");
       Put_Line ("  /CHISQ      chi-square family (Pearson, likelihood-ratio, Mantel-");
       Put_Line ("              Haenszel, continuity-adjusted for 2x2) plus phi,");
       Put_Line ("              contingency coefficient, Cramer's V. One-way: equal-");

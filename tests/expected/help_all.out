@@ -337,9 +337,13 @@ A request is one variable (one-way table) or variables joined by '*'
 (A*B two-way; A*B*C multiway). Any variable may be an array name or a
 range (A-C or X1:X3): alone, one one-way table per variable; crossed,
 one table per combination, leftmost varying slowest (ARR*Y with ARR =
-A B is A*Y B*Y). Multiple requests per statement are allowed; options
-apply to all requests. Print-only: the data table, SELECT, and BY are
-left unchanged.
+A B is A*Y B*Y). An array element X(2) or element range X(2:3) names
+those elements. A group in parentheses stands for its members in order:
+A*(B C) is A*B A*C, and (A B)*(C D) is four tables. A group may hold
+names, ranges, arrays and elements, but not another group or '*'.
+Multiple requests per statement are allowed; options apply to all
+requests. Print-only: the data table, SELECT, and BY are left
+unchanged.
   /CHISQ      chi-square family (Pearson, likelihood-ratio, Mantel-
               Haenszel, continuity-adjusted for 2x2) plus phi,
               contingency coefficient, Cramer's V. One-way: equal-
