@@ -147,6 +147,9 @@ procedure Execute_USE (Stmt : Statement_Access) is
             Nscan_Rows  => Stmt.NSCAN_Val,
             Missing_Tokens => Stmt.Missing_Val (1 .. Stmt.Missing_Len),
             Declared_Types => Stmt.Types_Val (1 .. Stmt.Types_Len),
+            Column_Prefix  =>
+               (if Stmt.Prefix_Len = 0 then "COL"
+                else Stmt.Prefix_Val (1 .. Stmt.Prefix_Len)),
             Is_Mock     => Stmt.Is_Mock,
             --  An explicit format (/FMT= or --infmt) beats the C5
             --  extension rule (ADR-085).
@@ -387,6 +390,10 @@ procedure Execute_USE (Stmt : Statement_Access) is
                      Declared_Types =>
                         Spec.Opts.Types_Val
                            (1 .. Spec.Opts.Types_Len),
+                     Column_Prefix  =>
+                        (if Spec.Opts.Prefix_Len = 0 then "COL"
+                         else Spec.Opts.Prefix_Val
+                                (1 .. Spec.Opts.Prefix_Len)),
                      Is_Mock     => Spec.Is_Mock,
                      Fmt_Specified =>
                         Spec.Opts.Format_Specified

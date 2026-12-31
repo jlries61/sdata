@@ -103,6 +103,11 @@ package SData.AST is
       Types_Val        : String (1 .. Max_Types_Spec_Len) :=
                             (others => ' ');
       Types_Len        : Natural := 0;
+      --  ADR-088: USE /PREFIX=, the prefix for a column with no usable
+      --  header name (validated by the parser).  USE only.  0 = not
+      --  specified, which means "COL".
+      Prefix_Val       : String (1 .. Max_Prefix_Len) := (others => ' ');
+      Prefix_Len       : Natural := 0;
    end record;
 
    type Dataset_Spec is record
@@ -304,6 +309,9 @@ package SData.AST is
             Types_Val        : String (1 .. Max_Types_Spec_Len) :=
                                   (others => ' ');
             Types_Len        : Natural := 0;
+            --  ADR-088: legacy single-dataset copy of Spec.Opts.Prefix_Val.
+            Prefix_Val       : String (1 .. Max_Prefix_Len) := (others => ' ');
+            Prefix_Len       : Natural := 0;
             Header_Specified : Boolean := False;
             Header_Val       : Boolean := True;
             DLM_Path         : String (1 .. Max_Delimiter_Len)  := (others => ' ');

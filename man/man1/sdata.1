@@ -533,7 +533,11 @@ rule (see
 .BR "FILE FORMATS" ).
 .TP
 .BI HEADER= YES|NO
-Whether the first row is a header (default YES).
+Whether the first row of a CSV file is a header (default YES).
+Without one the columns are named
+.BR COL1 ", " COL2 ", .\|.\|."
+(see
+.BR PREFIX= ).
 .TP
 .BI CHARSET= enc
 Character encoding: AUTO, or any name the system's
@@ -597,6 +601,35 @@ after
 to see the resulting names. Declaring a \(dq$\(dq\-suffixed column
 floating point strips the suffix. Where a declaration contradicts the
 file's own header suffix, the declaration wins and a note says so.
+.TP
+.BI PREFIX= name
+Prefix for a column that has no usable header name: every column of a CSV
+file read with
+.BR HEADER=NO ,
+and a header cell that is blank or gives no usable name (such as a number in
+an OOXML header) in a CSV, ODF or OOXML file.
+.B TYPES=
+refers to such a column by its generated name.
+Such a column is named the prefix followed by its 1\-based position:
+.BR COL1 ", " COL2 ", .\|.\|."
+by default,
+.BR X1 ", " X2 ", .\|.\|."
+after
+.BR PREFIX=X .
+The name must be a letter or underscore followed by letters, digits or
+underscores (at most 32 characters); like every column name it is stored
+in upper case.
+For a character column the generated name gains \(dq$\(dq
+.RB ( COL2$ ).
+Giving each headerless input its own prefix keeps a merge from colliding:
+.B USE \(dqa.csv\(dq (HEADER=NO PREFIX=A), \(dqb.csv\(dq (HEADER=NO PREFIX=B)
+gives
+.BR A1 ", " A2 ", .\|.\|. and " B1 ", " B2 ", .\|.\|.\&"
+.B USE
+only;
+.B SAVE
+rejects it.
+C4.5/C5.0 files always name their attributes and are unaffected.
 .TP
 .BI MISSING= "\(dqtok[,tok...]\(dq"
 Literal strings treated as missing, in addition to the built-in \(dq\(dq
