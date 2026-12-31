@@ -2787,14 +2787,84 @@ package body SData.Parser is
       end loop;
    end Parse_STATS;
 
+   ------------------------
+   -- Parse_Table_Factor --
+   ------------------------
+   --  One factor of a TABLES request: a name, a dash range (A-C, table
+   --  order) or a colon range (X1:X3, numeric order).  Ranges are kept as
+   --  ranges and expanded when TABLES runs, against the table as it is then
+   --  (ADR-089); an array name needs no syntax here.  A colon range is
+   --  checked now, so a malformed one is a parse error (F36).
+   function Parse_Table_Factor (Ctx : in out Parser_Context) return Variable_List is
+      T : constant Token := Get_Next_Token (Ctx.Lex_Ctx);
+      N : constant Variable_List := new Variable_List_Node;
+      Name : constant String := Identifier_Text (T);
+   begin
+      N.Var.Start_Name (1 .. Name'Length) := Name;
+      N.Var.Start_Len := Name'Length;
+      N.Var.End_Len := 0;
+      if Peek_Next_Token (Ctx.Lex_Ctx).Kind not in Token_Colon | Token_Minus then
+         return N;
+      end if;
+      declare
+         Sep   : constant Token := Get_Next_Token (Ctx.Lex_Ctx);
+         End_T : constant Token := Get_Next_Token (Ctx.Lex_Ctx);
+         Hi_S  : constant String :=
+            (if Is_Identifier_Token (End_T) then Identifier_Text (End_T) else "");
+      begin
+         if Sep.Kind = Token_Minus then
+            if Hi_S'Length = 0 then
+               raise Script_Error with
+                  "TABLES: expected a variable name after '-' in a range";
+            end if;
+         else
+            declare
+               function Split (S : String; Prefix_Last : out Natural;
+                               Num : out Natural) return Boolean is
+                  I : Natural := S'Last;
+               begin
+                  while I >= S'First and then S (I) in '0' .. '9' loop
+                     I := I - 1;
+                  end loop;
+                  Prefix_Last := I;
+                  if I = S'Last then Num := 0; return False; end if;
+                  Num := Natural'Value (S (I + 1 .. S'Last));
+                  return True;
+               exception
+                  when Constraint_Error => Num := 0; return False;
+               end Split;
+               Lo_P, Hi_P, Lo_N, Hi_N : Natural;
+            begin
+               if Hi_S'Length = 0
+                  or else not Split (Name, Lo_P, Lo_N)
+                  or else not Split (Hi_S, Hi_P, Hi_N)
+                  or else To_Upper (Name (Name'First .. Lo_P))
+                          /= To_Upper (Hi_S (Hi_S'First .. Hi_P))
+               then
+                  raise Script_Error with
+                     "TABLES: invalid range " & Name & ":" & Hi_S
+                     & " (names must share a prefix and end in a number)";
+               end if;
+            end;
+         end if;
+         N.Var.Is_Range := True;
+         N.Var.Is_Colon_Range := Sep.Kind = Token_Colon;
+         N.Var.End_Name (1 .. Hi_S'Length) := Hi_S;
+         N.Var.End_Len := Hi_S'Length;
+      end;
+      return N;
+   end Parse_Table_Factor;
+
    ------------------
    -- Parse_TABLES --
    ------------------
    --  Parses "TABLES request [request ...] [/option ...]".
-   --  A request is: ident (* ident)*, or one range (A-C or X1:X3) standing
-   --  alone.  An array name standing alone is expanded when TABLES runs
-   --  (ADR-089).  Requests repeat until '/' or end of statement.  Then the slash-option loop handles /CHISQ /MISSING /LIST
-   --  /NOCUM /NOPERCENT /ORDER=FREQ|INTERNAL.
+   --  A request is: factor (* factor)*, where a factor is a name, a dash
+   --  range (A-C) or a colon range (X1:X3).  Ranges and array names are
+   --  expanded when TABLES runs, crossing every combination (ADR-089,
+   --  ADR-090).  Requests repeat until '/' or end of statement.  Then the
+   --  slash-option loop handles /CHISQ /MISSING /LIST /NOCUM /NOPERCENT
+   --  /ORDER=FREQ|INTERNAL.
    --  Parse-time errors:
    --    #1  no request before first '/' or end of statement
    --    #2  '*' not followed by an identifier
@@ -2812,119 +2882,18 @@ package body SData.Parser is
       Last_Req   : Table_Request := null;
       Saw_ORDER  : Boolean := False;
    begin
-      --  One or more requests, each: ident (* ident)*
+      --  One or more requests, each: factor (* factor)*
       loop
          Skip_Continuation_Comma (Ctx);
          exit when not Is_Identifier_Token (Peek_Next_Token (Ctx.Lex_Ctx));
          declare
-            Req  : constant Table_Request := new Table_Request_Node;
-            V1   : Variable_List := null;
-            VL   : Variable_List := null;
-            function New_Var_S (S : String) return Variable_List is
-               N : constant Variable_List := new Variable_List_Node;
-            begin
-               N.Var.Start_Name (1 .. S'Length) := S;
-               N.Var.Start_Len := S'Length;
-               return N;
-            end New_Var_S;
-            function New_Var (T : Token) return Variable_List is
-              (New_Var_S (Identifier_Text (T)));
-            Is_Range    : Boolean := False;
-            Extra_First : Table_Request := null;   --  tables 2..n of a range
-            Extra_Last  : Table_Request := null;
+            Req : constant Table_Request := new Table_Request_Node;
+            VL  : Variable_List;
          begin
-            declare T : constant Token := Get_Next_Token (Ctx.Lex_Ctx);
-            begin V1 := New_Var (T); VL := V1; end;
-            --  A colon range (X1:X3) asks for one one-way table per variable
-            --  in the range (design.md section 3.6, F36).
-            if Peek_Next_Token (Ctx.Lex_Ctx).Kind = Token_Colon then
-               declare
-                  Discard : constant Token := Get_Next_Token (Ctx.Lex_Ctx);
-                  pragma Unreferenced (Discard);
-                  End_T   : constant Token := Get_Next_Token (Ctx.Lex_Ctx);
-                  Lo_S    : constant String := V1.Var.Start_Name (1 .. V1.Var.Start_Len);
-                  Hi_S    : constant String :=
-                     (if Is_Identifier_Token (End_T) then Identifier_Text (End_T) else "");
-                  function Split (S : String; Prefix_Last : out Natural;
-                                  Num : out Natural) return Boolean is
-                     I : Natural := S'Last;
-                  begin
-                     while I >= S'First and then S (I) in '0' .. '9' loop
-                        I := I - 1;
-                     end loop;
-                     Prefix_Last := I;
-                     if I = S'Last then Num := 0; return False; end if;
-                     Num := Natural'Value (S (I + 1 .. S'Last));
-                     return True;
-                  exception
-                     when Constraint_Error => Num := 0; return False;
-                  end Split;
-                  Lo_P, Hi_P, Lo_N, Hi_N : Natural;
-               begin
-                  if Hi_S'Length = 0
-                     or else not Split (Lo_S, Lo_P, Lo_N)
-                     or else not Split (Hi_S, Hi_P, Hi_N)
-                     or else To_Upper (Lo_S (Lo_S'First .. Lo_P))
-                             /= To_Upper (Hi_S (Hi_S'First .. Hi_P))
-                  then
-                     raise Script_Error with
-                        "TABLES: invalid range " & Lo_S & ":" & Hi_S
-                        & " (names must share a prefix and end in a number)";
-                  end if;
-                  Is_Range := True;
-                  declare
-                     A   : constant Natural := Natural'Min (Lo_N, Hi_N);
-                     B   : constant Natural := Natural'Max (Lo_N, Hi_N);
-                     Pfx : constant String := Lo_S (Lo_S'First .. Lo_P);
-                  begin
-                     for N in A .. B loop
-                        declare
-                           Img  : constant String := Natural'Image (N);
-                           Name : constant String :=
-                              Pfx & Img (Img'First + 1 .. Img'Last);
-                        begin
-                           if N = A then
-                              V1 := New_Var_S (Name);
-                           else
-                              declare
-                                 R : constant Table_Request := new Table_Request_Node;
-                              begin
-                                 R.Vars := New_Var_S (Name);
-                                 if Extra_First = null then Extra_First := R;
-                                 else Extra_Last.Next := R; end if;
-                                 Extra_Last := R;
-                              end;
-                           end if;
-                        end;
-                     end loop;
-                  end;
-               end;
-            --  A dash range (A-C, table order) is kept as a range and
-            --  expanded when TABLES runs, against the table as it is then
-            --  (ADR-089); so is an array name, which needs no syntax here.
-            elsif Peek_Next_Token (Ctx.Lex_Ctx).Kind = Token_Minus then
-               declare
-                  Discard : constant Token := Get_Next_Token (Ctx.Lex_Ctx);
-                  pragma Unreferenced (Discard);
-                  End_T   : constant Token := Get_Next_Token (Ctx.Lex_Ctx);
-               begin
-                  if not Is_Identifier_Token (End_T) then
-                     raise Script_Error with
-                        "TABLES: expected a variable name after '-' in a range";
-                  end if;
-                  V1.Var.Is_Range := True;
-                  V1.Var.End_Name (1 .. End_T.Length) := Identifier_Text (End_T);
-                  V1.Var.End_Len := End_T.Length;
-                  Is_Range := True;
-               end;
-            end if;
-            if Is_Range and then Peek_Next_Token (Ctx.Lex_Ctx).Kind = Token_Star then
-               raise Script_Error with
-                  "TABLES: a variable range cannot be crossed with '*'";
-            end if;
-            --  crossing: * ident ...
+            Req.Vars := Parse_Table_Factor (Ctx);
+            VL := Req.Vars;
             Skip_Continuation_Comma (Ctx);
-            while not Is_Range and then Peek_Next_Token (Ctx.Lex_Ctx).Kind = Token_Star loop
+            while Peek_Next_Token (Ctx.Lex_Ctx).Kind = Token_Star loop
                declare Discard : constant Token := Get_Next_Token (Ctx.Lex_Ctx);
                        pragma Unreferenced (Discard);
                begin
@@ -2932,29 +2901,17 @@ package body SData.Parser is
                   --  (e.g. "ID*,\n  SALARY") -- not just between complete
                   --  "*ident" pairs.
                   Skip_Continuation_Comma (Ctx);
-                  declare T2 : constant Token := Get_Next_Token (Ctx.Lex_Ctx);
-                  begin
-                     if not Is_Identifier_Token (T2) then
-                        raise Script_Error with
-                          "TABLES: expected a variable name after '*'";
-                     end if;
-                     if Peek_Next_Token (Ctx.Lex_Ctx).Kind in Token_Minus | Token_Colon then
-                        raise Script_Error with
-                          "TABLES: a variable range cannot be crossed with '*'";
-                     end if;
-                     VL.Next := New_Var (T2);
-                     VL := VL.Next;
-                  end;
+                  if not Is_Identifier_Token (Peek_Next_Token (Ctx.Lex_Ctx)) then
+                     raise Script_Error with
+                       "TABLES: expected a variable name after '*'";
+                  end if;
+                  VL.Next := Parse_Table_Factor (Ctx);
+                  VL := VL.Next;
                end;
                Skip_Continuation_Comma (Ctx);
             end loop;
-            Req.Vars := V1;
             if First_Req = null then First_Req := Req; else Last_Req.Next := Req; end if;
             Last_Req := Req;
-            if Extra_First /= null then
-               Last_Req.Next := Extra_First;
-               Last_Req := Extra_Last;
-            end if;
          end;
       end loop;
 

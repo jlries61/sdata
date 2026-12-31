@@ -1166,13 +1166,20 @@ for a crossing
 two\-way;
 .B A*B*C
 multiway).
-A request may also be one array name or one range
+Any variable in a request may be an array name or a range
 .RB ( A-C
 or
-.BR X1:X3 )
-standing alone: it gives one one\-way table per variable, in array order or the
-range's order.
-An array or range inside a crossing is an error.
+.BR X1:X3 ),
+standing for its variables in array order or the range's order.
+Standing alone it gives one one\-way table per variable; in a crossing the
+request gives one table for every combination, the leftmost factor varying
+slowest (with array
+.B ARR
+=
+.BR "A B" ,
+.B ARR*Y
+is
+.BR "A*Y B*Y" ).
 Multiple requests may appear in one statement; all options apply to every request.
 .B TABLES
 is print\-only: the data table,
@@ -1217,8 +1224,8 @@ not interact with the
 command or its pending\-write registration.
 Requires exactly one
 .I request
-in the statement (a parse\-time error otherwise); an array or range there
-must name a single variable (a runtime error otherwise).
+in the statement (a parse\-time error otherwise), and that request must
+expand to a single table (a runtime error otherwise).
 The saved dataset has one row per observed combination \-\- the same
 list\-form shape described below, regardless of grid or
 .B /LIST

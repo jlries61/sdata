@@ -330,11 +330,12 @@ Command: TABLES request [request ...] [/CHISQ] [/MISSING] [/LIST]
                  [/DLM=dlm] [/DECIMALS=n] [/CHISQFILE=filename]]
 Print frequency and crosstabulation reports (SAS PROC FREQ analogue).
 A request is one variable (one-way table) or variables joined by '*'
-(A*B two-way; A*B*C multiway). A request may also be one array name
-or one range (A-C or X1:X3) on its own: one one-way table per variable.
-An array or range inside a crossing is an error. Multiple requests per
-statement are allowed; options apply to all requests. Print-only: the
-data table, SELECT, and BY are left unchanged.
+(A*B two-way; A*B*C multiway). Any variable may be an array name or a
+range (A-C or X1:X3): alone, one one-way table per variable; crossed,
+one table per combination, leftmost varying slowest (ARR*Y with ARR =
+A B is A*Y B*Y). Multiple requests per statement are allowed; options
+apply to all requests. Print-only: the data table, SELECT, and BY are
+left unchanged.
   /CHISQ      chi-square family (Pearson, likelihood-ratio, Mantel-
               Haenszel, continuity-adjusted for 2x2) plus phi,
               contingency coefficient, Cramer's V. One-way: equal-
@@ -348,8 +349,7 @@ data table, SELECT, and BY are left unchanged.
   /SAVE=file  write the crosstab to an external dataset -- a direct,
               one-shot write unrelated to the SAVE command; does not
               touch the internal table. Requires exactly one table:
-              one request, and an array or range there must name
-              a single variable.
+              one request, which must not expand to more.
               One row per observed combination: BY vars (if any),
               the request's variable(s), Frequency, Percent, Cum_Freq,
               Cum_Percent (/NOCUM//NOPERCENT drop the same columns
