@@ -1,6 +1,6 @@
 # SData Threat Model
 
-**Version:** 0.38.0 | **Date:** 2026-12-29 | **Status:** Current
+**Version:** 0.38.0 | **Date:** 2026-12-30 | **Status:** Current
 
 *Refreshed for the three-crate split (v0.8.0, ADRs 039–043) and the input
 surface added since v0.6.13: multi-dataset `USE` / merge modes, transient
@@ -18,6 +18,9 @@ file's actual last edit (2026-09-03, per `git log`); corrected here.*
 sdata-core ADR-0031) — asset and attack-surface entries, its whole-file load
 under D1, and its missing fuzz driver under Known Gaps — flagged by the
 feature's final review.*
+
+*2026-12-30: closed the C5 fuzz-driver gap (sdata#145): `bin/c5_fuzz_driver`
+and a seed corpus, run by `make fuzz-corpus`.*
 
 ---
 
@@ -469,7 +472,7 @@ should use `--nosubmit`.
 | ~~No per-file size cap during CSV read~~ | **Resolved 2026-05-14 (ce037be):** `Add_Row` in `sdata_core-table.adb` already spills in-memory segments to SQLite (batched inserts) whenever `Max_Table_Cells` is reached, then continues. `Fetch_From_Disk` reads segments back on demand. For the streaming UTF-8/ASCII path the full file is always read; no truncation occurs. |
 | No script execution timeout | A WHILE loop that iterates for hours is not constrained. This is by design but documented here for completeness. |
 | ~~No fuzz coverage of the merge / RENAME surface~~ | **Closed 2026-06-10** (standards-review remediation #7, fuzz half): `bin/merge_fuzz_driver` derives 2–4 transient tables (typed columns, byte-derived rows) with a RENAME map from stdin and exercises `Transient_Table.Apply_Rename` / `Sort_By` and every `SData.Merge.Combine_*` combiner (Positional / Match / Interleave / Join / Append). Seed corpus: 7 files in `tests/fuzz_corpus/merge/`, plus merge/RENAME syntax seeds under `tests/fuzz_corpus/script/`; wired into `make fuzz-corpus` (CI). |
-| No C5 fuzz driver | `make fuzz-corpus` covers CSV, ODS, XLSX, script and merge input, not the C4.5/C5.0 reader (names-file tokenizer, data-line splitter). Its coverage is the unit tests (`tests/c5_syntax_tests.adb` in sdata-core) and the `tests/c5_*.cmd` integration tests. Follow-up: a `c5_fuzz_driver` with a seed corpus, wired into `make fuzz-corpus`. |
+| ~~No C5 fuzz driver~~ | **Closed 2026-12-30** (sdata#145): `bin/c5_fuzz_driver` reads one stdin input holding a names file, a `%%DATA%%` line and a data file, and feeds it to `C5_Syntax.Parse_Names`, to `C5_Syntax.Split_Data_Line` line by line, and to the full `C5.Parse_C5` load (via temporary files in `$TMPDIR`). Seed corpus: 16 files in `tests/fuzz_corpus/c5/`, built from the synthetic `tests/data/c5/` fixtures plus names-only, marker-only and 64 KB-line seeds; wired into `make fuzz-corpus` (CI). |
 | No transient-table spill | Transient merge/projection intermediates are in-memory only and not bounded by `-m` (see D4). |
 | No formal SAST | `gnatcheck.rules` with two rules (`Recursive_Subprograms`, `Too_Many_Parameters:8`) and `make gnatcheck` target exist; intentional exceptions carry in-source `pragma Annotate` exemptions. `gnatcheck` is NOT run in CI — available in Ubuntu's `asis-programs` package (not in `gnat`); not found on Debian or openSUSE. `make gnatcheck` available for manual use on Ubuntu hosts. CodePeer (commercial) has not been run. AFL++ corpus regression runs in CI; full coverage-guided fuzzing is not continuous. |
 

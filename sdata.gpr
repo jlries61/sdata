@@ -10,7 +10,7 @@ project SData is
                  "interpreter_unit_test.adb",
                  "csv_fuzz_driver.adb", "parser_fuzz_driver.adb",
                  "ods_fuzz_driver.adb", "xlsx_fuzz_driver.adb",
-                 "merge_fuzz_driver.adb");
+                 "merge_fuzz_driver.adb", "c5_fuzz_driver.adb");
 
    package Compiler is
       for Default_Switches ("Ada") use ("-gnat2012", "-gnatwa", "-gnatwl", "-gnatwu", "-g", "-O2");
@@ -36,5 +36,6 @@ project SData is
       for Executable ("ods_fuzz_driver.adb")        use "ods_fuzz_driver";
       for Executable ("xlsx_fuzz_driver.adb")       use "xlsx_fuzz_driver";
       for Executable ("merge_fuzz_driver.adb")      use "merge_fuzz_driver";
+      for Executable ("c5_fuzz_driver.adb")         use "c5_fuzz_driver";
    end Builder;
 end SData;

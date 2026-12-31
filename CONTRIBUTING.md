@@ -207,12 +207,17 @@ references are HTML tables that GitHub renders faithfully.
 
 ## Fuzzing
 
-Two AFL++-ready fuzz drivers live in `tests/`:
+AFL++-ready fuzz drivers live in `tests/`, each with a seed corpus in
+`tests/fuzz_corpus/<dir>/`:
 
-| Driver | Surface covered |
-|---|---|
-| `bin/csv_fuzz_driver` | All six `SData.CSV` public functions (tokenizer, unquoting, type detection) |
-| `bin/parser_fuzz_driver` | Lexer + recursive-descent parser — parse only, interpreter never invoked |
+| Driver | Input | Surface covered |
+|---|---|---|
+| `bin/csv_fuzz_driver` | stdin (`csv/`) | All six `SData.CSV` public functions (tokenizer, unquoting, type detection) |
+| `bin/parser_fuzz_driver` | stdin (`script/`) | Lexer + recursive-descent parser — parse only, interpreter never invoked |
+| `bin/ods_fuzz_driver` | file path, `@@` (`ods/`) | `Parse_ODF` (ZIP, XML, cells) |
+| `bin/xlsx_fuzz_driver` | file path, `@@` (`xlsx/`) | `Parse_OOXML` (ZIP, XML, cells) |
+| `bin/merge_fuzz_driver` | stdin (`merge/`) | Transient tables, RENAME, sorting and every merge combiner |
+| `bin/c5_fuzz_driver` | stdin (`c5/`) | C4.5/C5.0 reader: names grammar, data-line splitter and the full load. One input holds the names file, a line `%%DATA%%`, then the data file |
 
 ### Corpus regression (no AFL++ required)
 
@@ -222,9 +227,9 @@ The seed corpus in `tests/fuzz_corpus/` is checked in CI. Run it locally:
 alr exec -- make fuzz-corpus
 ```
 
-This runs every seed file through both drivers and fails if any causes an
-unexpected crash. Add new seed files to `tests/fuzz_corpus/csv/` or
-`tests/fuzz_corpus/script/` whenever you find an interesting input.
+This runs every seed file through its driver and fails if any causes an
+unexpected crash. Add new seed files to the matching `tests/fuzz_corpus/`
+directory whenever you find an interesting input.
 
 ### Running AFL++ (full coverage-guided fuzzing)
 

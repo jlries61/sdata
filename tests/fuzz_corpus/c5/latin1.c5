@@ -1,0 +1,7 @@
+| Latin-1 (ISO-8859-1) synthetic schema: an attribute name and values with e-acute.
+Plat.
+Café: continuous.
+Plat: thé, café.
+%%DATA%%
+1.5,thé
+2,café
