@@ -56,6 +56,10 @@ Options:
                or _ followed by letters, digits or _ (at most 32).
                Also legal per-dataset, so merged headerless files need
                not collide: (HEADER=NO PREFIX=A), (HEADER=NO PREFIX=B).
+With several datasets, the slash options above (and /HEADER=, /DLM=,
+/CHARSET=, /SHEET=, /SKIP=, /MAXROWS=) apply to every dataset; a
+dataset's own option in parentheses overrides them:
+  USE "a.csv", "b.csv" (HEADER=YES) /HEADER=NO
 Per-dataset options (in parentheses after a filename):
   (IF=expr)                Include a row from this input only when expr
                            is true, tested as the row comes off this

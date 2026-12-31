@@ -124,6 +124,10 @@ package body SData.Help is
       Put_Line ("               or _ followed by letters, digits or _ (at most 32).");
       Put_Line ("               Also legal per-dataset, so merged headerless files need");
       Put_Line ("               not collide: (HEADER=NO PREFIX=A), (HEADER=NO PREFIX=B).");
+      Put_Line ("With several datasets, the slash options above (and /HEADER=, /DLM=,");
+      Put_Line ("/CHARSET=, /SHEET=, /SKIP=, /MAXROWS=) apply to every dataset; a");
+      Put_Line ("dataset's own option in parentheses overrides them:");
+      Put_Line ("  USE ""a.csv"", ""b.csv"" (HEADER=YES) /HEADER=NO");
       Put_Line ("Per-dataset options (in parentheses after a filename):");
       Put_Line ("  (IF=expr)                Include a row from this input only when expr");
       Put_Line ("                           is true, tested as the row comes off this");

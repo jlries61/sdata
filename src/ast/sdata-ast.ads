@@ -74,6 +74,11 @@ package SData.AST is
       NSCAN_Val        : Natural := 0;   --  USE only
       Skip_Val         : Natural := 0;   --  USE only
       Maxrows_Val      : Natural := 0;   --  USE only
+      --  Whether NSCAN=/SKIP=/MAXROWS= was given (0 is a valid value), so a
+      --  per-dataset value can override a statement-level one (sdata#144).
+      NSCAN_Specified   : Boolean := False;
+      Skip_Specified    : Boolean := False;
+      Maxrows_Specified : Boolean := False;
       Sheet_Name       : String (1 .. Max_Sheet_Name_Len) :=
                             (others => ' ');
       Sheet_Name_Len   : Natural := 0;

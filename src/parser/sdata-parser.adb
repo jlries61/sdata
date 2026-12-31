@@ -1299,10 +1299,13 @@ package body SData.Parser is
                      begin
                         if Key_Up = "NSCAN" then
                            Opts.NSCAN_Val := N;
+                           Opts.NSCAN_Specified := True;
                         elsif Key_Up = "SKIP" then
                            Opts.Skip_Val := N;
+                           Opts.Skip_Specified := True;
                         else
                            Opts.Maxrows_Val := N;
+                           Opts.Maxrows_Specified := True;
                         end if;
                      end;
 
@@ -1530,6 +1533,7 @@ package body SData.Parser is
                if Allow_USE_Only then
                   Opts.NSCAN_Val :=
                      Natural'Value (Val_Tok.Text (1 .. Val_Tok.Length));
+                  Opts.NSCAN_Specified := True;
                else
                   raise Script_Error with
                      "NSCAN= not allowed in " & Context_Name &
@@ -1540,6 +1544,7 @@ package body SData.Parser is
                if Allow_USE_Only then
                   Opts.Skip_Val :=
                      Natural'Value (Val_Tok.Text (1 .. Val_Tok.Length));
+                  Opts.Skip_Specified := True;
                else
                   raise Script_Error with
                      "SKIP= not allowed in " & Context_Name &
@@ -1550,6 +1555,7 @@ package body SData.Parser is
                if Allow_USE_Only then
                   Opts.Maxrows_Val :=
                      Natural'Value (Val_Tok.Text (1 .. Val_Tok.Length));
+                  Opts.Maxrows_Specified := True;
                else
                   raise Script_Error with
                      "MAXROWS= not allowed in " & Context_Name &
@@ -1610,6 +1616,64 @@ package body SData.Parser is
          end;
       end if;
    end Apply_Legacy_Slash_Option;
+
+   ------------------------------
+   -- Apply_Statement_Defaults --
+   ------------------------------
+   --  A USE statement-level slash option is a default for every dataset in
+   --  the statement: it fills each option the dataset's own "(...)" block
+   --  (or its "[sheet]" suffix) left unset, and a per-dataset value wins
+   --  (ADR-091, sdata#144).
+   procedure Apply_Statement_Defaults
+     (Defaults : Spec_Options;
+      Opts     : in out Spec_Options)
+   is
+   begin
+      if Defaults.Format_Specified and then not Opts.Format_Specified then
+         Opts.Format_Specified := True;
+         Opts.Fmt_Override     := Defaults.Fmt_Override;
+      end if;
+      if Defaults.Header_Specified and then not Opts.Header_Specified then
+         Opts.Header_Specified := True;
+         Opts.Header_Val       := Defaults.Header_Val;
+      end if;
+      if Defaults.Charset_Len > 0 and then Opts.Charset_Len = 0 then
+         Opts.Charset_Val := Defaults.Charset_Val;
+         Opts.Charset_Len := Defaults.Charset_Len;
+      end if;
+      if Defaults.DLM_Len > 0 and then Opts.DLM_Len = 0 then
+         Opts.DLM_Val := Defaults.DLM_Val;
+         Opts.DLM_Len := Defaults.DLM_Len;
+      end if;
+      if Defaults.Sheet_Name_Len > 0 and then Opts.Sheet_Name_Len = 0 then
+         Opts.Sheet_Name     := Defaults.Sheet_Name;
+         Opts.Sheet_Name_Len := Defaults.Sheet_Name_Len;
+      end if;
+      if Defaults.NSCAN_Specified and then not Opts.NSCAN_Specified then
+         Opts.NSCAN_Specified := True;
+         Opts.NSCAN_Val       := Defaults.NSCAN_Val;
+      end if;
+      if Defaults.Skip_Specified and then not Opts.Skip_Specified then
+         Opts.Skip_Specified := True;
+         Opts.Skip_Val       := Defaults.Skip_Val;
+      end if;
+      if Defaults.Maxrows_Specified and then not Opts.Maxrows_Specified then
+         Opts.Maxrows_Specified := True;
+         Opts.Maxrows_Val       := Defaults.Maxrows_Val;
+      end if;
+      if Defaults.Missing_Len > 0 and then Opts.Missing_Len = 0 then
+         Opts.Missing_Val := Defaults.Missing_Val;
+         Opts.Missing_Len := Defaults.Missing_Len;
+      end if;
+      if Defaults.Types_Len > 0 and then Opts.Types_Len = 0 then
+         Opts.Types_Val := Defaults.Types_Val;
+         Opts.Types_Len := Defaults.Types_Len;
+      end if;
+      if Defaults.Prefix_Len > 0 and then Opts.Prefix_Len = 0 then
+         Opts.Prefix_Val := Defaults.Prefix_Val;
+         Opts.Prefix_Len := Defaults.Prefix_Len;
+      end if;
+   end Apply_Statement_Defaults;
 
    --------------------
    -- Parse_USE_Stmt --
@@ -1725,11 +1789,9 @@ package body SData.Parser is
       Saw_INTERLEAVE : Boolean := False;
       Saw_JOIN       : Boolean := False;
       Saw_APPEND     : Boolean := False;
-      --  True if the first (and only, for single-dataset) spec had an explicit
-      --  "(" ... ")" per-dataset options block.  Used to decide whether legacy
-      --  slash-options are permissible (they are only allowed when there is no
-      --  paren block, so that the two syntax forms don't mix).
-      First_Had_Paren_Block : Boolean := False;
+      --  Statement-level slash options other than the merge modes: defaults
+      --  for every dataset (Apply_Statement_Defaults).
+      Defaults       : Spec_Options;
       Peeked         : Token;
 
    begin  -- Parse_USE_Stmt
@@ -1777,10 +1839,6 @@ package body SData.Parser is
 
                --  Optional per-dataset paren options block.
                if Peek_Next_Token (Ctx.Lex_Ctx).Kind = Token_Left_Paren then
-                  --  Track whether the very first spec had an explicit paren block.
-                  if Stmt.Dataset_List.Is_Empty then
-                     First_Had_Paren_Block := True;
-                  end if;
                   --  ADR-074/sdata#92: IF= is now allowed as a per-dataset
                   --  USE option (SAS WHERE=-style row filter, applied
                   --  before RENAME=/KEEP=/DROP= -- see
@@ -1861,28 +1919,21 @@ package body SData.Parser is
                Saw_APPEND := True;
 
             else
-               --  Legacy per-dataset slash-options: only allowed when there is
-               --  exactly one dataset and it had no paren-option block.
-               declare
-                  N : constant Natural := Natural (Stmt.Dataset_List.Length);
-               begin
-                  if N /= 1 or else First_Had_Paren_Block then
-                     raise Script_Error with
-                        "/" & Flag_Name &
-                        " is only allowed with a single dataset and" &
-                        " no per-dataset paren options at line" & Flag_Tok.Line'Image;
-                  else
-                     Apply_Legacy_Slash_Option
-                       (Ctx,
-                        Flag_Tok,
-                        Flag_Name,
-                        Stmt.Dataset_List.First_Element.Opts,
-                        Allow_USE_Only => True,
-                        Context_Name   => "USE");
-                  end if;
-               end;
+               --  Any other slash option is a default for every dataset;
+               --  it is collected here and applied after the loop.
+               Apply_Legacy_Slash_Option
+                 (Ctx,
+                  Flag_Tok,
+                  Flag_Name,
+                  Defaults,
+                  Allow_USE_Only => True,
+                  Context_Name   => "USE");
             end if;
          end;
+      end loop;
+
+      for Spec of Stmt.Dataset_List loop
+         Apply_Statement_Defaults (Defaults, Spec.Opts);
       end loop;
 
       --  -----------------------------------------------------------------------
