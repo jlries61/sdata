@@ -1,0 +1,10 @@
+| Synthetic C4.5 schema: classic form (first line lists the class values;
+| the class is the last field of each case).
+good, bad.
+
+Height: continuous.
+Weight: continuous.
+%%DATA%%
+1.5,60,good.
+2.25,72.5,bad.
+?,80,good.

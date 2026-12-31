@@ -1,0 +1,24 @@
+| Synthetic schema for the warning paths.
+Color.
+Color: red, green, blue.
+Score: continuous.
+%%DATA%%
+red,1
+| a comment line: physical line numbers run ahead of case numbers
+mauve,2
+teal,2
+ochre,2
+cyan,2
+amber,2
+lilac,2
+olive,2
+coral,2
+ivory,2
+jade,2
+plum,2
+rust,2
+green,abc
+red,1e400
+red,1e-400
+blue
+red,3,extra
