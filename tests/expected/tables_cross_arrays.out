@@ -1,0 +1,128 @@
+Dataset opened: tests/data/tables_array.csv
+Table of VISIT TYPE$ by N
+
+VISIT TYPE$  N        Frequency
+-------------------------------
+new          1.00000          1
+new          2.00000          1
+repeat       3.00000          1
+repeat       4.00000          1
+-------------------------------
+
+Table of BROWSER$ by N
+
+BROWSER$  N        Frequency
+----------------------------
+ff        1.00000          1
+ff        3.00000          1
+ff        4.00000          1
+ie        2.00000          1
+----------------------------
+
+TABLES complete.
+Table of Email$ by VISIT TYPE$
+
+Email$  VISIT TYPE$  Frequency
+------------------------------
+n       new                  1
+n       repeat               1
+y       new                  1
+y       repeat               1
+------------------------------
+
+Table of Email$ by BROWSER$
+
+Email$  BROWSER$  Frequency
+---------------------------
+n       ff                1
+n       ie                1
+y       ff                2
+---------------------------
+
+TABLES complete.
+Table of VISIT TYPE$ by BROWSER$
+
+VISIT TYPE$  BROWSER$  Frequency
+--------------------------------
+new          ff                1
+new          ie                1
+repeat       ff                2
+--------------------------------
+
+Table of VISIT TYPE$ by US STATE$
+
+VISIT TYPE$  US STATE$  Frequency
+---------------------------------
+new          ID                 1
+new          UT                 1
+repeat       UT                 1
+---------------------------------
+
+Frequency Missing = 1
+
+Table of BROWSER$ by BROWSER$
+
+BROWSER$  BROWSER$  Frequency
+-----------------------------
+ff        ff                3
+ie        ie                1
+-----------------------------
+
+Table of BROWSER$ by US STATE$
+
+BROWSER$  US STATE$  Frequency
+------------------------------
+ff        UT                 2
+ie        ID                 1
+------------------------------
+
+Frequency Missing = 1
+
+TABLES complete.
+Table of EMAIL$ by Visit Type$
+
+Frequency  |
+Percent    |
+Row_Percent|
+Col_Percent|Visit Type$=new|Visit Type$=repeat|Total
+-----------+---------------+------------------+-----
+n          |              1|                 1|    2
+           |       25.00000|          25.00000|     
+           |       50.00000|          50.00000|     
+           |       50.00000|          50.00000|     
+-----------+---------------+------------------+-----
+y          |              1|                 1|    2
+           |       25.00000|          25.00000|     
+           |       50.00000|          50.00000|     
+           |       50.00000|          50.00000|     
+-----------+---------------+------------------+-----
+Total      |              2|                 2|    4
+
+TABLES complete.
+EMAIL$,VISIT TYPE$,FREQUENCY,PERCENT,CUM_FREQ,CUM_PERCENT
+n,new,1,25,1,25
+n,repeat,1,25,2,50
+y,new,1,25,3,75
+y,repeat,1,25,4,100
+Dataset opened: tests/data/colon_ranges.csv
+Table of X1 by Y
+
+X1        Y        Frequency
+----------------------------
+1.00000   9.00000          1
+5.00000   9.00000          1
+9.00000   9.00000          1
+13.00000  9.00000          1
+----------------------------
+
+Table of X2 by Y
+
+X2        Y        Frequency
+----------------------------
+2.00000   9.00000          1
+6.00000   9.00000          1
+10.00000  9.00000          1
+14.00000  9.00000          1
+----------------------------
+
+TABLES complete.

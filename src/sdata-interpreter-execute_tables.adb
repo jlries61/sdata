@@ -1583,12 +1583,13 @@ procedure Execute_Tables (Stmt : Statement_Access) is
    end Render_Request;
 
    --  ---- request expansion (ADR-089) ----
-   --  The requests as run.  A request that is one array name or one dash
-   --  range (A-C) becomes one one-way request per variable, in order; a
-   --  colon range was already expanded by the parser.  An array inside a
-   --  crossing (ARR*Y) is an error for now (the parser rejects a range
-   --  there).  Every node of the result is allocated here, so
-   --  Free_Requests can release all of it without touching the AST.
+   --  The requests as run.  Each factor of a request -- a name, an array
+   --  name (virtual or DIM), a dash range or a colon range -- stands for
+   --  its variables in order (ADR-089), and a request stands for every
+   --  combination of its factors' variables, the leftmost factor varying
+   --  slowest (ADR-090): with ARR = A B, ARR*X1:X2 is A*X1 A*X2 B*X1 B*X2.
+   --  Every node of the result is allocated here, so Free_Requests can
+   --  release all of it without touching the AST.
    procedure Free_Var is new Ada.Unchecked_Deallocation
      (Variable_List_Node, Variable_List);
    procedure Free_Req is new Ada.Unchecked_Deallocation
@@ -1624,65 +1625,93 @@ procedure Execute_Tables (Stmt : Statement_Access) is
         (V.Var.Start_Name (1 .. V.Var.Start_Len));
 
       function Var_Node (Name : String) return Variable_List is
-         V : constant Variable_List := new Variable_List_Node;
+         R : Variable_Range;
       begin
          if Name'Length > Max_Name_Len then
             raise SData_Core.Script_Error with
               "TABLES: variable name too long: '" & Name & "'";
          end if;
-         V.Var.Start_Name (1 .. Name'Length) := Name;
-         V.Var.Start_Len := Name'Length;
-         V.Var.End_Len := 0;
-         return V;
+         R.Start_Name (1 .. Name'Length) := Name;
+         R.Start_Len := Name'Length;
+         R.End_Len := 0;
+         return new Variable_List_Node'(Var => R, Next => null);
       end Var_Node;
 
-      procedure Append (Vars : Variable_List) is
-         R : constant Table_Request := new Table_Request_Node;
+      --  The variables one factor stands for.
+      function Factor_Names (V : Variable_List) return Name_Vectors.Vector is
+         Result : Name_Vectors.Vector;
       begin
-         R.Vars := Vars;
-         if Head = null then Head := R; else Tail.Next := R; end if;
-         Tail := R;
-      end Append;
+         if V.Var.Is_Range then
+            declare
+               One : Variable_List := new Variable_List_Node'(Var => V.Var, Next => null);
+            begin
+               Result := Expand_Var_List (One);
+               Free_Var (One);
+            exception
+               when others =>
+                  Free_Var (One);
+                  raise;
+            end;
+         elsif SData_Core.Variables.Has_Array (Name_Of (V)) then
+            Result := SData_Core.Variables.Expand_Array_Names
+                        (To_Upper (Name_Of (V)));
+            if Result.Is_Empty then
+               raise SData_Core.Script_Error with
+                 "TABLES: the array " & Name_Of (V) & " has no members";
+            end if;
+         else
+            Result.Append (To_Unbounded_String (Name_Of (V)));
+         end if;
+         return Result;
+      end Factor_Names;
+
+      package Factor_Vectors is new Ada.Containers.Vectors
+        (Positive, Name_Vectors.Vector, Name_Vectors."=");
 
       Req : Table_Request := First;
    begin
       while Req /= null loop
-         if Req.Vars.Next = null and then Req.Vars.Var.Is_Range then
-            for N of Expand_Var_List (Req.Vars) loop
-               Append (Var_Node (To_String (N)));
+         declare
+            Factors : Factor_Vectors.Vector;
+            V       : Variable_List := Req.Vars;
+         begin
+            while V /= null loop
+               Factors.Append (Factor_Names (V));
+               V := V.Next;
             end loop;
-         elsif Req.Vars.Next = null
-           and then SData_Core.Variables.Has_Array (Name_Of (Req.Vars))
-         then
-            for N of SData_Core.Variables.Expand_Array_Names
-                       (To_Upper (Name_Of (Req.Vars)))
-            loop
-               Append (Var_Node (To_String (N)));
-            end loop;
-         else
+            --  Odometer over the factors: the last index turns fastest.
             declare
-               V          : Variable_List := Req.Vars;
-               Copy_First : Variable_List := null;
-               Copy_Last  : Variable_List := null;
+               K   : constant Positive := Positive (Factors.Length);
+               Idx : array (1 .. K) of Positive := (others => 1);
+               Pos : Natural;
             begin
-               while V /= null loop
-                  if SData_Core.Variables.Has_Array (Name_Of (V)) then
-                     raise SData_Core.Script_Error with
-                       "TABLES: the array " & Name_Of (V)
-                       & " cannot be crossed with '*'";
-                  end if;
+               loop
                   declare
-                     C : constant Variable_List := Var_Node (Name_Of (V));
+                     R           : constant Table_Request := new Table_Request_Node;
+                     Last_V      : Variable_List := null;
                   begin
-                     if Copy_First = null then Copy_First := C;
-                     else Copy_Last.Next := C; end if;
-                     Copy_Last := C;
+                     if Head = null then Head := R; else Tail.Next := R; end if;
+                     Tail := R;
+                     for F in 1 .. K loop
+                        declare
+                           C : constant Variable_List :=
+                             Var_Node (To_String (Factors (F) (Idx (F))));
+                        begin
+                           if Last_V = null then R.Vars := C; else Last_V.Next := C; end if;
+                           Last_V := C;
+                        end;
+                     end loop;
                   end;
-                  V := V.Next;
+                  Pos := K;
+                  while Pos >= 1 and then Idx (Pos) = Natural (Factors (Pos).Length) loop
+                     Idx (Pos) := 1;
+                     Pos := Pos - 1;
+                  end loop;
+                  exit when Pos = 0;
+                  Idx (Pos) := Idx (Pos) + 1;
                end loop;
-               Append (Copy_First);
             end;
-         end if;
+         end;
          Req := Req.Next;
       end loop;
       return Head;
@@ -1703,11 +1732,11 @@ begin
    Reqs := Expand_Requests (Stmt.Requests);
 
    --  /SAVE takes exactly one table.  The parser counts the requests as
-   --  written; an array or dash range is only counted here, once expanded.
+   --  written; an array or range is only counted here, once expanded.
    if Save_Active and then Reqs /= null and then Reqs.Next /= null then
       raise SData_Core.Script_Error with
         "TABLES: /SAVE requires exactly one table, but the request expands"
-        & " to more than one variable";
+        & " to more than one";
    end if;
 
    --  Validate every crossing variable up front -- before any output -- so a

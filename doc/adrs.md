@@ -98,7 +98,8 @@ that might relitigate a settled question.
 | ADR-086 | NAMES shows a name in backticks when it could not be typed bare | 2026-12-29 | Accepted |
 | ADR-087 | `/FMT=MSEXCEL` is accepted as an alias of OOXML, as design.md always specified | 2026-12-29 | Accepted |
 | ADR-088 | USE `/PREFIX=` chooses the prefix of the `COLn` names given to columns with no header name | 2026-12-29 | Accepted |
-| ADR-089 | A TABLES request may be an array name or a dash range, giving one table per variable | 2026-12-30 | Accepted |
+| ADR-089 | A TABLES request may be an array name or a dash range, giving one table per variable | 2026-12-30 | Accepted (point 1 superseded by ADR-090) |
+| ADR-090 | An array or range inside a TABLES crossing stands for every combination | 2026-12-30 | Accepted |
 
 ---
 
@@ -3806,7 +3807,10 @@ and its parser does not gain the option. Existing outputs are unchanged.
 
 ### ADR-089: A TABLES request may be an array name or a dash range, giving one table per variable
 
-**Date:** 2026-12-30 | **Status:** Accepted
+**Date:** 2026-12-30 | **Status:** Accepted (point 1 superseded by [ADR-090](#adr-090-an-array-or-range-inside-a-tables-crossing-stands-for-every-combination))
+
+**Superseded in part 2026-12-30:** point 1 below (an array or range inside a crossing is an
+error) was replaced by ADR-090, which gives those forms a meaning. The rest stands.
 
 **Context.** A TABLES request was variable names joined by `*`, plus (since F36) a colon range
 standing alone. An array name was looked up as a column ("unknown variable 'char$'") and a dash
@@ -3828,3 +3832,28 @@ are then. Options apply to each table.
 **Consequences.** design.md's TABLES row and range list, HELP TABLES and the man page describe the
 new request forms. The parser keeps a dash range as a range; the executor expands requests into a
 private list it frees afterwards, leaving the AST untouched. Existing scripts behave as before.
+
+### ADR-090: An array or range inside a TABLES crossing stands for every combination
+
+**Date:** 2026-12-30 | **Status:** Accepted
+
+**Context.** ADR-089 let a TABLES request be one array name or one range, and refused either inside
+a crossing so that this step could give them a meaning later (sdata#154). The user wants SAS's
+`(A B C)*Y` behaviour.
+
+**Decision.** Each factor of a request — a name, an array name (virtual or `DIM`), a dash range or
+a colon range — stands for its variables in order. A request stands for every combination of them,
+the leftmost factor varying slowest (user decision, 2026-12-30): with `ARR` = A B,
+`ARR*X1:X2` is `A*X1 A*X2 B*X1 B*X2`. Everything is resolved when TABLES runs.
+
+1. `/SAVE=` still takes exactly one table (user decision, 2026-12-30): a request that expands to
+   more than one is refused before any output. Allowing it, say with one file per table, could be
+   added later without breaking anything.
+2. A colon range is now kept as a range by the parser and expanded at run time like a dash range,
+   instead of being split into separate requests while parsing; a malformed one is still a parse
+   error. So `TABLES X1:X2 /SAVE=…` is now refused at run time rather than at parse time.
+3. No limit is placed on the number of tables a crossing produces.
+
+**Consequences.** design.md's TABLES row, HELP TABLES and the man page describe crossings of arrays
+and ranges. The tests that checked the old "cannot be crossed" errors (including F36's
+`tables_range_cross_rejected`) are replaced by one that checks the tables those forms now produce.
