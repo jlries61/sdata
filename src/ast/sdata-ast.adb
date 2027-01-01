@@ -80,6 +80,7 @@ package body SData.AST is
    begin
       while List /= null loop
          Next := List.Next;
+         Free (List.Members);   --  a TABLES group's items (one level)
          Free_Var_Node (List);
          List := Next;
       end loop;
