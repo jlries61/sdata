@@ -1,5 +1,5 @@
 Name:           sdata
-Version:        0.38.0
+Version:        0.39.0
 Release:        1%{?dist}
 Summary:        A statistical data interpreter for processing datasets.
 
@@ -71,6 +71,9 @@ make install DESTDIR=%{buildroot} PREFIX=/usr DOCDIR=%{_docdir}/%{name}
 %{_docdir}/%{name}/LICENSE
 
 %changelog
+* Fri Jan 01 2027 John L. Ries <john@theyarnbard.com> - 0.39.0-1
+- TABLES groups, array elements and array/range crossings; USE /PREFIX= and statement-level option defaults; /FMT=MSEXCEL; NAMES backticks; faster TABLES and wide merges
+
 * Mon Dec 28 2026 John L. Ries <john@theyarnbard.com> - 0.38.0-1
 - C4.5/C5.0 input format (USE reads .names + .data/.test/.cases)
 

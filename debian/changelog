@@ -1,3 +1,9 @@
+sdata (0.39.0-1) unstable; urgency=medium
+
+  * TABLES groups, array elements and array/range crossings; USE /PREFIX= and statement-level option defaults; /FMT=MSEXCEL; NAMES backticks; faster TABLES and wide merges
+
+ -- John L. Ries <john@theyarnbard.com>  Fri, 01 Jan 2027 00:11:42 -0800
+
 sdata (0.38.0-1) unstable; urgency=medium
 
   * C4.5/C5.0 input format (USE reads .names + .data/.test/.cases)
